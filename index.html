@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Simulateur Patrimoine &amp; Retraite — Rester ou Vendre ?</title>
+    <!-- Police Inter pour une lisibilité optimale -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Style propre des sliders */
+        input[type="range"] {
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        /* Animation douce des accordéons */
+        .accordion-content {
+            transition: max-height 0.25s ease-out, opacity 0.2s ease-out;
+        }
+
+        /* Scrollbar discrète */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast de notification (remplace alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modale de confirmation de réinitialisation -->
+    <div id="reset-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-md w-full p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Réinitialiser la simulation ?</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Tous vos paramètres actuels seront remplacés par les valeurs d'exemple par défaut. Pensez à sauvegarder
+                votre fichier <strong>.json</strong> avant si vous souhaitez les conserver.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button id="cancel-reset-btn"
+                    class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 transition">
+                    Annuler
+                </button>
+                <button id="confirm-reset-btn"
+                    class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">
+                    Oui, réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EN-TÊTE -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9 21v-6a1 1 0 011-1h4a1 1 0 011 1v6" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+                        Simulateur Patrimoine &amp; Retraite
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 flex items-center gap-1.5">
+                        <span>Rester ou Vendre ?</span>
+                        <span class="hidden sm:inline">•</span>
+                        <span
+                            class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-medium">
+                            🔒 100 % privé &amp; local (aucune donnée envoyée)
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Actions de sauvegarde / export -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-save-json"
+                    class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <span>💾</span> Sauvegarder (.json)
+                </button>
+                <label for="input-load-json"
+                    class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>📂</span> Charger (.json)
+                    <input id="input-load-json" type="file" accept=".json" class="hidden" />
+                </label>
+                <button id="btn-export-csv"
+                    class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition flex items-center gap-1.5">
+                    <span>📊</span> Exporter (.csv)
+                </button>
+                <button id="btn-reset"
+                    class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition">
+                    ↺ Réinitialiser
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bandeau d'information valeurs d'exemple -->
+    <div id="demo-banner" class="bg-blue-50/80 border-b border-blue-100 text-blue-900 text-xs sm:text-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+            <p>
+                <strong>Mode exemple actif :</strong> les chiffres pré-remplis sont fictifs. Modifiez librement vos
+                propres montants à gauche — tout est sauvegardé automatiquement sur cet appareil.
+            </p>
+            <button onclick="document.getElementById('demo-banner').remove()"
+                class="text-blue-700 hover:text-blue-950 font-semibold shrink-0 px-2 py-0.5 rounded-lg hover:bg-blue-100">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTENU PRINCIPAL (2 colonnes desktop, empilé mobile) -->
+    <main
+        class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+
+        <!-- ==================== COLONNE GAUCHE : PARAMÈTRES ==================== -->
+        <aside class="lg:col-span-4 space-y-4">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Vos paramètres</h2>
+                <span class="text-xs text-slate-400">Calcul instantané</span>
+            </div>
+
+            <!-- Accordéon 1 : Maison actuelle -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-maison">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🏠</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">1. Maison actuelle</h3>
+                            <p class="text-xs text-slate-500">Valeur, crédit restant, charges &amp; travaux</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-maison" class="accordion-content px-5 pb-5 pt-1 space-y-3.5 border-t border-slate-100">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Valeur estimée / Prix de vente
+                            net (€)</label>
+                        <input type="number" id="in-houseValue" step="5000" min="0"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Capital restant dû
+                                (€)</label>
+                            <input type="number" id="in-currentCRD" step="1000" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mensualité crédit (€)</label>
+                            <input type="number" id="in-currentPayment" step="50" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Années restantes
+                                crédit</label>
+                            <input type="number" id="in-currentLoanYears" step="1" min="0" max="30"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Charges mensuelles
+                                (€)</label>
+                            <input type="number" id="in-currentCharges" step="20" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Gros travaux prévus si on reste
+                            (€, année 5)</label>
+                        <input type="number" id="in-currentWorks" step="1000" min="0"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <p class="text-[11px] text-slate-400 mt-1">Ex : toiture, chaudière, isolation, façade.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accordéon 2 : Revenus, Retraite & Vie courante -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-revenus">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">💶</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">2. Revenus, Retraite &amp; Famille
+                            </h3>
+                            <p class="text-xs text-slate-500">Salaires, pensions, vie courante &amp; enfants</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-revenus" class="accordion-content px-5 pb-5 pt-1 space-y-3.5 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Revenus actuels
+                                (€/mois)</label>
+                            <input type="number" id="in-incomeNow" step="100" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Revenus retraite
+                                (€/mois)</label>
+                            <input type="number" id="in-incomeRetire" step="100" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dépenses courantes hors logement
+                            &amp; enfants (€/mois)</label>
+                        <input type="number" id="in-livingCosts" step="50" min="0"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <p class="text-[11px] text-slate-400 mt-1">Alimentation, voitures, assurances, santé, loisirs
+                            quotidiens.</p>
+                    </div>
+                    <div class="pt-1 border-t border-slate-100">
+                        <p class="text-xs font-semibold text-slate-700 mb-2">Charges mensuelles enfants (jusqu'à leur
+                            départ)</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 mb-1">Enfant 1 (ex : Léo)
+                                    €/mois</label>
+                                <input type="number" id="in-child1Cost" step="50" min="0"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 mb-1">Enfant 2 (études)
+                                    €/mois</label>
+                                <input type="number" id="in-child2Cost" step="50" min="0"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accordéon 3 : Frise Chronologique Interactive -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-frise">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🗓️</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">3. Frise Chronologique</h3>
+                            <p class="text-xs text-slate-500">Départs enfants, retraite &amp; vente différée</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-frise" class="accordion-content px-5 pb-5 pt-2 space-y-4 border-t border-slate-100">
+                    <!-- Mini frise visuelle horizontale -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-2">
+                            <span>Aujourd'hui (0)</span>
+                            <span id="tl-horizon-label">Horizon : 20 ans</span>
+                        </div>
+                        <div class="relative h-12 flex items-center">
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full"></div>
+                            <div id="tl-markers" class="absolute inset-0 pointer-events-none"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-2 text-[11px] text-slate-600">
+                            <span>🎓 Enf. 1</span>
+                            <span>✈️ Enf. 2</span>
+                            <span>🏷️ Vente diff.</span>
+                            <span>🌴 Retraite</span>
+                        </div>
+                    </div>
+
+                    <!-- Curseurs -->
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>Horizon de simulation</span>
+                                <span id="val-horizon" class="text-blue-600 font-bold">20 ans</span>
+                            </div>
+                            <input type="range" id="in-horizon" min="10" max="30" step="1" class="w-full" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>🎓 Départ Enfant 1</span>
+                                <span id="val-child1Year" class="text-slate-900 font-bold">dans 2 ans</span>
+                            </div>
+                            <input type="range" id="in-child1Year" min="0" max="15" step="1" class="w-full" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>✈️ Départ Enfant 2</span>
+                                <span id="val-child2Year" class="text-slate-900 font-bold">dans 5 ans</span>
+                            </div>
+                            <input type="range" id="in-child2Year" min="0" max="15" step="1" class="w-full" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>🌴 Passage à la retraite</span>
+                                <span id="val-retireYear" class="text-emerald-700 font-bold">dans 8 ans</span>
+                            </div>
+                            <input type="range" id="in-retireYear" min="1" max="25" step="1" class="w-full" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>🏷️ Année de vente différée (Scénario 2)</span>
+                                <span id="val-deferredYear" class="text-blue-700 font-bold">dans 8 ans</span>
+                            </div>
+                            <input type="range" id="in-deferredYear" min="1" max="25" step="1" class="w-full" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accordéon 4 : Taux & Hypothèses modulables -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-taux">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">⚙️</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">4. Taux &amp; Hypothèses</h3>
+                            <p class="text-xs text-slate-500">Crédit, notaire, épargne &amp; immobilier</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor"
+                        stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-taux"
+                    class="accordion-content hidden px-5 pb-5 pt-2 space-y-3.5 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Taux nouveau crédit
+                                (%)</label>
+                            <input type="number" id="in-loanRate" step="0.1" min="0" max="10"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Assurance emprunteur
+                                (%)</label>
+                            <input type="number" id="in-insRate" step="0.05" min="0" max="3"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-slate-700">Frais de notaire rachat (%)</label>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="btn-notaire-ancien"
+                                    class="text-[11px] px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 font-medium text-slate-700">Ancien
+                                    7.5%</button>
+                                <button type="button" id="btn-notaire-neuf"
+                                    class="text-[11px] px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 font-medium text-slate-700">Neuf
+                                    2.5%</button>
+                            </div>
+                        </div>
+                        <input type="number" id="in-notaryRate" step="0.1" min="0" max="15"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rendement cash placé
+                                (%/an)</label>
+                            <input type="number" id="in-savingsRate" step="0.1" min="0" max="12"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Évolution immo (%/an)</label>
+                            <input type="number" id="in-immoRate" step="0.1" min="-5" max="8"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Historique des simulations (localStorage uniquement) -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-historique">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg shrink-0">🕒</span>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span class="truncate">Historique des simulations</span>
+                                <span id="history-count-badge"
+                                    class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">0</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">Sauvegardé uniquement sur cet appareil</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180 shrink-0" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-historique" class="accordion-content px-5 pb-5 pt-2 space-y-3 border-t border-slate-100">
+                    <div class="space-y-2">
+                        <input type="text" id="history-name-input" maxlength="80"
+                            placeholder="Ex : Vendre en 2028 (optionnel)"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <button type="button" id="btn-save-history"
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">
+                            Enregistrer cette simulation
+                        </button>
+                    </div>
+                    <div id="history-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- ==================== COLONNE DROITE : TABLEAU DE BORD ==================== -->
+        <div class="lg:col-span-8 space-y-6">
+
+            <!-- SECTION A : SÉLECTEUR DE SCÉNARIOS À COCHER -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Scénarios à comparer</h2>
+                        <p class="text-xs text-slate-500">Cochez les options à superposer sur les graphiques et ajustez
+                            leurs montants à la volée.</p>
+                    </div>
+                </div>
+
+                <div id="scenarios-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </section>
+
+            <!-- SECTION B : BANNIÈRE VERDICT INTELLIGENT + 3 KPI -->
+            <section class="space-y-4">
+                <div id="verdict-banner" class="rounded-2xl border p-5 shadow-sm transition-all">
+                    <!-- Injecté dynamiquement -->
+                </div>
+
+                <!-- Sélecteur du scénario détaillé -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-700">Focus détaillé sur :</span>
+                        <select id="active-scenario-select"
+                            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </select>
+                    </div>
+                    <span id="kpi-deficit-badge"
+                        class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
+                        ⚠️ Trésorerie tendue détectée
+                    </span>
+                </div>
+
+                <!-- 3 Cartes KPI -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Cash disponible à la
+                            retraite</p>
+                        <p id="kpi-cash-retire" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+                        <p id="kpi-cash-horizon" class="text-xs text-slate-500 mt-1">À l'horizon : —</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Reste à vivre (retraite)
+                        </p>
+                        <p id="kpi-rav-retire" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+                        <p id="kpi-rav-min" class="text-xs text-slate-500 mt-1">Année la plus tendue : —</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Patrimoine Net final</p>
+                        <p id="kpi-networth" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+                        <p id="kpi-networth-sub" class="text-xs text-slate-500 mt-1">Immo + Cash − Dettes</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION C : PROJECTION CONCRÈTE "QUALITÉ DE VIE À LA RETRAITE" -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">✨ Votre qualité de vie concrète à la retraite
+                        </h2>
+                        <p class="text-xs text-slate-500">Traduction pratique du cash disponible et du budget mensuel
+                            pour le scénario sélectionné.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <span>Coûts de référence éditables</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Carte 1 : Grands Voyages -->
+                    <div class="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xl">✈️</span>
+                                <div class="flex items-center gap-1 text-[11px] text-slate-500">
+                                    <span>Budget/voyage :</span>
+                                    <input type="number" id="ref-tripCost" value="4000" step="500" min="500"
+                                        class="w-16 px-1.5 py-0.5 rounded-lg border border-sky-200 bg-white text-slate-800 font-semibold text-right" />
+                                    <span>€</span>
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-sm">Grands voyages (ex : Japon)</h3>
+                            <p id="life-trips-main" class="text-lg font-extrabold text-sky-700 mt-1">—</p>
+                        </div>
+                        <p id="life-trips-sub" class="text-xs text-slate-600 mt-2 leading-relaxed">—</p>
+                    </div>
+
+                    <!-- Carte 2 : Complément de revenus / Investissement -->
+                    <div
+                        class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xl">📈</span>
+                                <span id="life-rate-badge"
+                                    class="text-[11px] font-semibold text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-lg">à
+                                    3.5%/an</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-sm">Rente &amp; Investissement</h3>
+                            <p id="life-rente-main" class="text-lg font-extrabold text-emerald-700 mt-1">—</p>
+                        </div>
+                        <p id="life-rente-sub" class="text-xs text-slate-600 mt-2 leading-relaxed">—</p>
+                    </div>
+
+                    <!-- Carte 3 : Installation au soleil -->
+                    <div class="rounded-2xl border border-amber-100 bg-amber-50/50 p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xl">☀️</span>
+                                <div class="flex items-center gap-1 text-[11px] text-slate-500">
+                                    <span>Bien soleil :</span>
+                                    <input type="number" id="ref-sunHouseCost" value="250000" step="10000" min="50000"
+                                        class="w-20 px-1.5 py-0.5 rounded-lg border border-amber-200 bg-white text-slate-800 font-semibold text-right" />
+                                    <span>€</span>
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-sm">Projet maison au soleil</h3>
+                            <p id="life-sun-main" class="text-lg font-extrabold text-amber-700 mt-1">—</p>
+                            <div class="w-full h-2 bg-amber-200/70 rounded-full overflow-hidden mt-2">
+                                <div id="life-sun-bar"
+                                    class="h-full bg-amber-500 rounded-full transition-all duration-300"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <p id="life-sun-sub" class="text-xs text-slate-600 mt-2 leading-relaxed">—</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION D : GRAPHIQUES SUPERPOSÉS INTERACTIFS -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Évolution comparée année par année</h2>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+                        <button type="button"
+                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+                            data-metric="cash">
+                            💶 Cash disponible
+                        </button>
+                        <button type="button"
+                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                            data-metric="netWorth">
+                            🏛️ Patrimoine Net
+                        </button>
+                        <button type="button"
+                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                            data-metric="resteAVivre">
+                            📅 Reste à vivre / mois
+                        </button>
+                    </div>
+                </div>
+                <div class="relative w-full h-[320px] sm:h-[360px]">
+                    <canvas id="main-chart"></canvas>
+                </div>
+            </section>
+
+            <!-- SECTION E : TABLEAU COMPARATIF AVANTAGES / DÉSAVANTAGES -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Comparatif synthétique : Avantages &amp; Vigilances
+                    </h2>
+                    <p class="text-xs text-slate-500">Vue d'ensemble de tous les scénarios cochés pour décider en
+                        connaissance de cause.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                                <th class="py-2.5 pr-3 font-semibold">Scénario</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Frais perdus</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Cash retraite</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Reste à vivre</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Patrimoine final</th>
+                                <th class="py-2.5 px-3 font-semibold">Points forts</th>
+                                <th class="py-2.5 pl-3 font-semibold">Points de vigilance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-tbody" class="divide-y divide-slate-100">
+                            <!-- Injecté dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION F : DÉTAIL ANNÉE PAR ANNÉE (REPLIABLE) -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition"
+                    data-target="acc-annual-table">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Détail année par année du scénario sélectionné
+                        </h2>
+                        <p class="text-xs text-slate-500">Cliquez pour afficher le tableau complet (exportable en CSV en
+                            haut de page).</p>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor"
+                        stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-annual-table" class="accordion-content hidden border-t border-slate-100 p-5">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                                    <th class="py-2 pr-2 font-semibold">Année</th>
+                                    <th class="py-2 px-2 font-semibold">Événements</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Revenus/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Logement/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Enfants/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Reste à vivre/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Cash cumulé</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Valeur bien</th>
+                                    <th class="py-2 pl-2 font-semibold text-right">Patrimoine Net</th>
+                                </tr>
+                            </thead>
+                            <tbody id="annual-tbody" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+        Simulateur indicatif à usage personnel — 100 % calculé dans votre navigateur. Ne remplace pas l'avis d'un
+        notaire ou d'un conseiller en gestion de patrimoine.
+    </footer>
+
+    <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'patrimoine_retraite_sim_v1';
+            const HISTORY_STORAGE_KEY = 'patrimoine_retraite_history_v1';
+            const CURRENT_YEAR = new Date().getFullYear();
+
+            // État par défaut (valeurs fictives réalistes)
+            const DEFAULT_STATE = {
+                // Bloc 1 : Maison actuelle
+                houseValue: 320000,
+                currentCRD: 85000,
+                currentPayment: 1050,
+                currentLoanYears: 7,
+                currentCharges: 420,
+                currentWorks: 25000,
+
+                // Bloc 2 : Revenus & Famille
+                incomeNow: 5200,
+                incomeRetire: 3600,
+                livingCosts: 1800,
+                child1Cost: 450,
+                child2Cost: 600,
+
+                // Bloc 3 : Frise
+                horizon: 20,
+                child1Year: 2,
+                child2Year: 5,
+                retireYear: 8,
+                deferredYear: 8,
+
+                // Bloc 4 : Taux
+                loanRate: 3.4,
+                insRate: 0.45,
+                notaryRate: 7.5,
+                savingsRate: 3.5,
+                immoRate: 1.0,
+
+                // Coûts de référence Qualité de vie
+                tripCost: 4000,
+                sunHouseCost: 250000,
+
+                // Scénario actif pour les KPI / Détail
+                activeScenarioId: 'sell_cheaper',
+                activeChartMetric: 'cash',
+
+                // 5 Scénarios cochables & modulables
+                scenarios: {
+                    stay: {
+                        id: 'stay',
+                        name: 'Rester (Statu Quo)',
+                        shortName: 'Statu Quo',
+                        color: '#475569',
+                        checked: true,
+                        desc: 'Garder la maison actuelle et finir le crédit.',
+                    },
+                    deferred: {
+                        id: 'deferred',
+                        name: 'Rester puis vendre',
+                        shortName: 'Vente différée',
+                        color: '#2563eb',
+                        checked: true,
+                        desc: 'Vendre à l\'année choisie pour acheter plus petit.',
+                        buyPrice: 210000,
+                        works: 15000,
+                        charges: 250,
+                        loanDuration: 15,
+                    },
+                    sell_cheaper: {
+                        id: 'sell_cheaper',
+                        name: 'Vendre → Moins cher',
+                        shortName: 'Moins cher',
+                        color: '#059669',
+                        checked: true,
+                        desc: 'Rachat immédiat plus petit + placement du cash.',
+                        buyPrice: 210000,
+                        works: 15000,
+                        charges: 250,
+                        loanDuration: 15,
+                    },
+                    sell_pricier: {
+                        id: 'sell_pricier',
+                        name: 'Vendre → Plus cher',
+                        shortName: 'Plus cher',
+                        color: '#d97706',
+                        checked: false,
+                        desc: 'Rachat coup de cœur avec nouveau crédit.',
+                        buyPrice: 390000,
+                        works: 20000,
+                        charges: 380,
+                        loanDuration: 15,
+                    },
+                    sell_rent: {
+                        id: 'sell_rent',
+                        name: 'Vendre → Location',
+                        shortName: 'Location + Cash',
+                        color: '#7c3aed',
+                        checked: false,
+                        desc: 'Tout le capital net est placé, vous louez.',
+                        rent: 1050,
+                    },
+                },
+            };
+
+            let state = loadState();
+            let mainChart = null;
+            let lastResults = {};
+
+            // ==================== UTILITAIRES ====================
+            function deepClone(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function mergeStateWithDefaults(parsed) {
+                const merged = Object.assign(deepClone(DEFAULT_STATE), parsed || {});
+                if (parsed && parsed.scenarios) {
+                    for (const key of Object.keys(DEFAULT_STATE.scenarios)) {
+                        merged.scenarios[key] = Object.assign(
+                            deepClone(DEFAULT_STATE.scenarios[key]),
+                            parsed.scenarios[key] || {}
+                        );
+                    }
+                }
+                return merged;
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return deepClone(DEFAULT_STATE);
+                    const parsed = JSON.parse(raw);
+                    return mergeStateWithDefaults(parsed);
+                } catch (e) {
+                    console.error('Erreur chargement localStorage:', e);
+                    return deepClone(DEFAULT_STATE);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.error('Erreur sauvegarde localStorage:', e);
+                }
+            }
+
+            function loadHistory() {
+                try {
+                    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                    if (!raw) return [];
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    console.error('Erreur chargement historique:', e);
+                    return [];
+                }
+            }
+
+            function saveHistory(list) {
+                try {
+                    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {
+                    console.error('Erreur sauvegarde historique:', e);
+                }
+            }
+
+            function getQuickVerdict() {
+                const stayRes = lastResults['stay'];
+                const checkedResults = Object.values(lastResults).filter((r) => r.scenario.checked);
+                const alternatives = checkedResults.filter((r) => r.scenario.id !== 'stay');
+                let bestAlt = null;
+                if (alternatives.length > 0) {
+                    bestAlt = alternatives.reduce((best, cur) =>
+                        cur.finalNetWorth > best.finalNetWorth ? cur : best
+                    );
+                }
+
+                if (!bestAlt || !stayRes) {
+                    const fallback = lastResults[state.activeScenarioId] || checkedResults[0];
+                    if (!fallback) return 'Aucun scénario sélectionné';
+                    return `${fallback.scenario.shortName} — Patrimoine ${fmtEuro(fallback.finalNetWorth)}`;
+                }
+
+                const diffNetWorth = bestAlt.finalNetWorth - stayRes.finalNetWorth;
+                const diffRetireRAV = bestAlt.avgRetireRAV - stayRes.avgRetireRAV;
+                if (diffNetWorth < 25000 && diffRetireRAV < 150) {
+                    return `⚖️ Rester conseillé (${fmtEuro(diffNetWorth, true)} / ${fmtEuro(diffRetireRAV, true)}/m)`;
+                }
+                return `🏆 ${bestAlt.scenario.shortName} (${fmtEuro(diffNetWorth, true)} / ${fmtEuro(diffRetireRAV, true)}/m)`;
+            }
+
+            function renderHistoryList() {
+                const listEl = document.getElementById('history-list');
+                const badgeEl = document.getElementById('history-count-badge');
+                if (!listEl || !badgeEl) return;
+
+                const history = loadHistory();
+                badgeEl.textContent = String(history.length);
+                listEl.innerHTML = '';
+
+                if (history.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'text-xs text-slate-400 italic text-center py-2';
+                    empty.textContent = 'Aucune simulation enregistrée.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                history.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-1.5';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-baseline justify-between gap-2';
+
+                    const titleEl = document.createElement('p');
+                    titleEl.className = 'text-xs font-bold text-slate-900 truncate';
+                    titleEl.textContent = item.name || 'Simulation sans nom';
+
+                    const dateEl = document.createElement('span');
+                    dateEl.className = 'text-[10px] text-slate-400 shrink-0';
+                    dateEl.textContent = item.dateLabel || '';
+
+                    topRow.appendChild(titleEl);
+                    topRow.appendChild(dateEl);
+
+                    const verdictEl = document.createElement('p');
+                    verdictEl.className = 'text-[11px] text-slate-600 leading-snug';
+                    verdictEl.textContent = item.verdict || '';
+
+                    const actionsRow = document.createElement('div');
+                    actionsRow.className = 'flex items-center gap-1.5 pt-1';
+
+                    const loadBtn = document.createElement('button');
+                    loadBtn.type = 'button';
+                    loadBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition';
+                    loadBtn.textContent = 'Charger';
+                    loadBtn.addEventListener('click', () => {
+                        state = mergeStateWithDefaults(item.state);
+                        saveState();
+                        syncInputsFromState();
+                        syncChartTabUI();
+                        recalculateAll(true);
+                        showToast(`Simulation « ${item.name} » chargée !`, 'success');
+                    });
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.type = 'button';
+                    deleteBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition';
+                    deleteBtn.textContent = 'Supprimer';
+                    deleteBtn.addEventListener('click', () => {
+                        const updated = loadHistory().filter((entry) => entry.id !== item.id);
+                        saveHistory(updated);
+                        renderHistoryList();
+                        showToast('Simulation supprimée.', 'info');
+                    });
+
+                    actionsRow.appendChild(loadBtn);
+                    actionsRow.appendChild(deleteBtn);
+
+                    card.appendChild(topRow);
+                    card.appendChild(verdictEl);
+                    card.appendChild(actionsRow);
+                    listEl.appendChild(card);
+                });
+            }
+
+            function saveCurrentToHistory() {
+                const input = document.getElementById('history-name-input');
+                const now = new Date();
+                const dateLabel = now.toLocaleString('fr-FR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                });
+                const shortDate = now.toLocaleDateString('fr-FR');
+                const rawName = input ? input.value.trim() : '';
+                const name = rawName || `Simulation du ${shortDate}`;
+
+                const history = loadHistory();
+                history.unshift({
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    name,
+                    dateLabel,
+                    verdict: getQuickVerdict(),
+                    state: deepClone(state),
+                });
+                saveHistory(history);
+                if (input) input.value = '';
+                renderHistoryList();
+                showToast("Simulation enregistrée dans l'historique !", 'success');
+            }
+
+            function syncChartTabUI() {
+                document.querySelectorAll('.chart-tab').forEach((t) => {
+                    const isActive = t.getAttribute('data-metric') === state.activeChartMetric;
+                    t.classList.toggle('bg-white', isActive);
+                    t.classList.toggle('text-slate-900', isActive);
+                    t.classList.toggle('shadow-sm', isActive);
+                    t.classList.toggle('text-slate-600', !isActive);
+                });
+            }
+
+            function fmtEuro(val, signed = false) {
+                const n = Math.round(val || 0);
+                const absStr = Math.abs(n).toLocaleString('fr-FR') + ' €';
+                if (n < 0) return '−' + absStr;
+                if (signed && n > 0) return '+' + absStr;
+                return absStr;
+            }
+
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const styles = {
+                    info: 'bg-slate-900 text-white',
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                };
+                toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            // ==================== MOTEUR MATHÉMATIQUE ====================
+            /**
+             * Formule exacte d'amortissement mensuel d'un nouveau crédit :
+             * M = C * (r*(1+r)^n)/((1+r)^n - 1) + C*(ass/12)
+             */
+            function computeMonthlyLoanPayment(principal, annualRatePct, annualInsPct, years) {
+                if (principal <= 0 || years <= 0) return 0;
+                const n = years * 12;
+                const r = (annualRatePct / 100) / 12;
+                const insMonthly = principal * ((annualInsPct / 100) / 12);
+                if (r === 0) {
+                    return (principal / n) + insMonthly;
+                }
+                const factor = Math.pow(1 + r, n);
+                const basePayment = principal * ((r * factor) / (factor - 1));
+                return basePayment + insMonthly;
+            }
+
+            /**
+             * Capital restant dû d'un nouveau crédit après k années écoulées
+             */
+            function computeRemainingPrincipal(principal, annualRatePct, totalYears, elapsedYears) {
+                if (principal <= 0 || elapsedYears >= totalYears) return 0;
+                if (elapsedYears <= 0) return principal;
+                const n = totalYears * 12;
+                const p = elapsedYears * 12;
+                const r = (annualRatePct / 100) / 12;
+                if (r === 0) return principal * (1 - p / n);
+                const powN = Math.pow(1 + r, n);
+                const powP = Math.pow(1 + r, p);
+                return Math.max(0, principal * ((powN - powP) / (powN - 1)));
+            }
+
+            /**
+             * Capital restant dû du prêt actuel à l'année t (amortissement cohérent)
+             */
+            function getCurrentLoanCRD(t) {
+                if (state.currentCRD <= 0 || state.currentLoanYears <= 0) return 0;
+                if (t >= state.currentLoanYears) return 0;
+                return state.currentCRD * (1 - t / state.currentLoanYears);
+            }
+
+            /**
+             * Simule un scénario complet sur l'horizon H (0 à H)
+             */
+            function simulateScenario(sc) {
+                const H = state.horizon;
+                const rSavings = state.savingsRate / 100;
+                const rImmo = state.immoRate / 100;
+                const notaryFactor = state.notaryRate / 100;
+
+                let cash = 0;
+                let cashFreedAtSale = 0;
+                let sunkCosts = 0; // Frais de notaire + travaux perdus
+                let ownedHouseBaseValue = state.houseValue;
+                let ownsCurrentHouse = true;
+                let ownsNewHouse = false;
+
+                // Nouveau crédit éventuel
+                let newLoanPrincipal = 0;
+                let newLoanDuration = sc.loanDuration || 15;
+                let newLoanStartYear = -1;
+                let newLoanMonthly = 0;
+
+                // Traitement vente immédiate à t = 0
+                if (sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') {
+                    const netSale = state.houseValue - state.currentCRD;
+                    const notaryFees = sc.buyPrice * notaryFactor;
+                    const totalBuyCost = sc.buyPrice + notaryFees + sc.works;
+                    sunkCosts = notaryFees + sc.works;
+
+                    const balance = netSale - totalBuyCost;
+                    if (balance >= 0) {
+                        cash = balance;
+                        cashFreedAtSale = balance;
+                    } else {
+                        newLoanPrincipal = -balance;
+                        newLoanStartYear = 0;
+                        newLoanMonthly = computeMonthlyLoanPayment(newLoanPrincipal, state.loanRate, state.insRate, newLoanDuration);
+                        cash = 0;
+                        cashFreedAtSale = balance; // négatif = besoin de financement
+                    }
+                    ownsCurrentHouse = false;
+                    ownsNewHouse = true;
+                    ownedHouseBaseValue = sc.buyPrice;
+                } else if (sc.id === 'sell_rent') {
+                    const netSale = Math.max(0, state.houseValue - state.currentCRD);
+                    cash = netSale;
+                    cashFreedAtSale = netSale;
+                    sunkCosts = 0;
+                    ownsCurrentHouse = false;
+                    ownsNewHouse = false;
+                    ownedHouseBaseValue = 0;
+                }
+
+                const rows = [];
+                let minResteAVivre = Infinity;
+                let minResteAVivreYear = 1;
+                let hasDeficit = false;
+                let retireCash = 0;
+                let retireResteAVivreSum = 0;
+                let retireYearsCount = 0;
+
+                // Année 0 (point de départ)
+                const debt0 = ownsCurrentHouse ? state.currentCRD : newLoanPrincipal;
+                const houseVal0 = ownsCurrentHouse ? state.houseValue : (ownsNewHouse ? ownedHouseBaseValue : 0);
+                rows.push({
+                    year: 0,
+                    calYear: CURRENT_YEAR,
+                    events: sc.id.startsWith('sell_') ? ['Vente initiale'] : ['Départ'],
+                    income: state.incomeNow,
+                    housing: ownsCurrentHouse
+                        ? (state.currentLoanYears > 0 ? state.currentPayment : 0) + state.currentCharges
+                        : (sc.id === 'sell_rent' ? sc.rent : newLoanMonthly + sc.charges),
+                    children: (state.child1Year > 0 ? state.child1Cost : 0) + (state.child2Year > 0 ? state.child2Cost : 0),
+                    resteAVivre: 0,
+                    cash: cash,
+                    houseValue: houseVal0,
+                    debt: debt0,
+                    netWorth: houseVal0 + cash - debt0,
+                });
+                rows[0].resteAVivre = rows[0].income - rows[0].housing - rows[0].children - state.livingCosts;
+
+                // Boucle année 1 à H
+                for (let y = 1; y <= H; y++) {
+                    const events = [];
+                    if (y === state.child1Year) events.push('🎓 Départ Enf. 1');
+                    if (y === state.child2Year) events.push('✈️ Départ Enf. 2');
+                    if (y === state.retireYear) events.push('🌴 Retraite');
+
+                    // Vente différée à l'année choisie
+                    if (sc.id === 'deferred' && y === state.deferredYear && ownsCurrentHouse) {
+                        events.push('🏷️ Vente & Rachat');
+                        const appreciatedSale = state.houseValue * Math.pow(1 + rImmo, y);
+                        const crdAtSale = getCurrentLoanCRD(y);
+                        const appreciatedBuy = sc.buyPrice * Math.pow(1 + rImmo, y);
+                        const notaryFees = appreciatedBuy * notaryFactor;
+                        const totalBuyCost = appreciatedBuy + notaryFees + sc.works;
+                        sunkCosts += notaryFees + sc.works;
+
+                        const netOp = (appreciatedSale - crdAtSale) - totalBuyCost;
+                        cashFreedAtSale = netOp;
+                        if (cash + netOp >= 0) {
+                            cash += netOp;
+                        } else {
+                            newLoanPrincipal = -(cash + netOp);
+                            cash = 0;
+                            newLoanStartYear = y;
+                            newLoanMonthly = computeMonthlyLoanPayment(newLoanPrincipal, state.loanRate, state.insRate, newLoanDuration);
+                        }
+                        ownsCurrentHouse = false;
+                        ownsNewHouse = true;
+                        ownedHouseBaseValue = appreciatedBuy;
+                    }
+
+                    // Gros travaux maison actuelle à l'année 5 si on y est encore
+                    if (ownsCurrentHouse && y === 5 && state.currentWorks > 0) {
+                        events.push('🔧 Gros travaux');
+                        cash -= state.currentWorks;
+                        sunkCosts += state.currentWorks;
+                    }
+
+                    // Revenus du mois
+                    const isRetired = y >= state.retireYear;
+                    const income = isRetired ? state.incomeRetire : state.incomeNow;
+
+                    // Charges enfants
+                    const children = (y <= state.child1Year ? state.child1Cost : 0) +
+                        (y <= state.child2Year ? state.child2Cost : 0);
+
+                    // Logement & Crédits mensuels
+                    let housing = 0;
+                    if (ownsCurrentHouse) {
+                        const loanPay = y <= state.currentLoanYears ? state.currentPayment : 0;
+                        housing = loanPay + state.currentCharges;
+                    } else if (sc.id === 'sell_rent') {
+                        // Loyer indexé légèrement (même rythme que l'immo, borné >= 0)
+                        housing = sc.rent * Math.pow(1 + Math.max(0, rImmo), y);
+                    } else if (ownsNewHouse) {
+                        const elapsed = y - newLoanStartYear;
+                        const loanPay = (newLoanPrincipal > 0 && elapsed > 0 && elapsed <= newLoanDuration) ? newLoanMonthly : 0;
+                        housing = loanPay + sc.charges;
+                    }
+
+                    // Reste à vivre mensuel réaliste
+                    const resteAVivre = income - housing - children - state.livingCosts;
+                    if (resteAVivre < minResteAVivre) {
+                        minResteAVivre = resteAVivre;
+                        minResteAVivreYear = y;
+                    }
+
+                    // Capitalisation du cash : intérêts uniquement si cash positif
+                    if (cash > 0) {
+                        cash = cash * (1 + rSavings);
+                    }
+                    cash += resteAVivre * 12;
+
+                    if (cash < 0) {
+                        hasDeficit = true;
+                    }
+
+                    // Valeur du bien et dette restante
+                    let houseVal = 0;
+                    let debt = 0;
+                    if (ownsCurrentHouse) {
+                        houseVal = state.houseValue * Math.pow(1 + rImmo, y);
+                        debt = getCurrentLoanCRD(y);
+                    } else if (ownsNewHouse) {
+                        const yearsOwned = sc.id === 'deferred' ? (y - state.deferredYear) : y;
+                        houseVal = ownedHouseBaseValue * Math.pow(1 + rImmo, Math.max(0, yearsOwned));
+                        debt = newLoanPrincipal > 0
+                            ? computeRemainingPrincipal(newLoanPrincipal, state.loanRate, newLoanDuration, y - newLoanStartYear)
+                            : 0;
+                    }
+
+                    const netWorth = houseVal + cash - debt;
+
+                    if (y === Math.min(state.retireYear, H)) {
+                        retireCash = cash;
+                    }
+                    if (isRetired) {
+                        retireResteAVivreSum += resteAVivre;
+                        retireYearsCount++;
+                    }
+
+                    rows.push({
+                        year: y,
+                        calYear: CURRENT_YEAR + y,
+                        events,
+                        income,
+                        housing,
+                        children,
+                        resteAVivre,
+                        cash,
+                        houseValue: houseVal,
+                        debt,
+                        netWorth,
+                    });
+                }
+
+                const finalRow = rows[rows.length - 1];
+                const avgRetireRAV = retireYearsCount > 0 ? (retireResteAVivreSum / retireYearsCount) : finalRow.resteAVivre;
+
+                return {
+                    scenario: sc,
+                    rows,
+                    sunkCosts,
+                    cashFreedAtSale,
+                    retireCash,
+                    avgRetireRAV,
+                    finalCash: finalRow.cash,
+                    finalNetWorth: finalRow.netWorth,
+                    minResteAVivre,
+                    minResteAVivreYear,
+                    hasDeficit,
+                    newLoanPrincipal,
+                };
+            }
+
+            // ==================== RENDU INTERFACE ====================
+            function renderScenarioCards() {
+                const container = document.getElementById('scenarios-grid');
+                container.innerHTML = '';
+
+                Object.values(state.scenarios).forEach((sc) => {
+                    const isChecked = sc.checked;
+                    const card = document.createElement('div');
+                    card.className = `rounded-xl border p-3.5 transition-all ${isChecked ? 'bg-white border-slate-300 shadow-sm' : 'bg-slate-50/70 border-slate-200 opacity-75'
+                        }`;
+                    card.style.borderTopWidth = '4px';
+                    card.style.borderTopColor = isChecked ? sc.color : '#cbd5e1';
+
+                    let extraInputs = '';
+                    if (sc.id === 'deferred' || sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') {
+                        extraInputs = `
+              <div class="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px]">
+                <div>
+                  <label class="text-slate-500 block">Prix rachat (€)</label>
+                  <input type="number" step="5000" min="0" value="${sc.buyPrice}" data-sc="${sc.id}" data-field="buyPrice" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+                </div>
+                <div>
+                  <label class="text-slate-500 block">Travaux (€)</label>
+                  <input type="number" step="1000" min="0" value="${sc.works}" data-sc="${sc.id}" data-field="works" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+                </div>
+                <div>
+                  <label class="text-slate-500 block">Charges/mois (€)</label>
+                  <input type="number" step="20" min="0" value="${sc.charges}" data-sc="${sc.id}" data-field="charges" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+                </div>
+                ${sc.id === 'sell_pricier'
+                                ? `<div>
+                        <label class="text-slate-500 block">Crédit (ans)</label>
+                        <input type="number" step="1" min="5" max="25" value="${sc.loanDuration}" data-sc="${sc.id}" data-field="loanDuration" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+                      </div>`
+                                : `<div class="flex items-end pb-1 text-slate-400">
+                        ${sc.id === 'deferred' ? `Vente an ${state.deferredYear}` : 'Vente immédiate'}
+                      </div>`
+                            }
+              </div>
+            `;
+                    } else if (sc.id === 'sell_rent') {
+                        extraInputs = `
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px]">
+                <label class="text-slate-500 block">Loyer mensuel estimé (€/mois)</label>
+                <input type="number" step="50" min="0" value="${sc.rent}" data-sc="${sc.id}" data-field="rent" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+              </div>
+            `;
+                    }
+
+                    card.innerHTML = `
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} data-sc-toggle="${sc.id}" class="mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${sc.color}"></span>
+                  <span class="font-bold text-slate-900 text-xs sm:text-sm truncate">${sc.name}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${sc.desc}</p>
+              </div>
+            </label>
+            ${extraInputs}
+          `;
+                    container.appendChild(card);
+                });
+
+                // Écouteurs checkboxes
+                container.querySelectorAll('input[data-sc-toggle]').forEach((cb) => {
+                    cb.addEventListener('change', (e) => {
+                        const id = e.target.getAttribute('data-sc-toggle');
+                        const checkedCount = Object.values(state.scenarios).filter((s) => s.checked).length;
+                        if (!e.target.checked && checkedCount <= 1) {
+                            e.target.checked = true;
+                            showToast('Gardez au moins un scénario sélectionné.', 'info');
+                            return;
+                        }
+                        state.scenarios[id].checked = e.target.checked;
+                        if (!state.scenarios[state.activeScenarioId].checked) {
+                            const firstChecked = Object.values(state.scenarios).find((s) => s.checked);
+                            if (firstChecked) state.activeScenarioId = firstChecked.id;
+                        }
+                        saveState();
+                        recalculateAll();
+                    });
+                });
+
+                // Écouteurs inputs inline
+                container.querySelectorAll('.sc-input').forEach((inp) => {
+                    inp.addEventListener('input', (e) => {
+                        const id = e.target.getAttribute('data-sc');
+                        const field = e.target.getAttribute('data-field');
+                        state.scenarios[id][field] = Math.max(0, parseFloat(e.target.value) || 0);
+                        saveState();
+                        recalculateAll(false); // ne pas recréer les cartes pour garder le focus
+                    });
+                });
+            }
+
+            function renderTimelineVisual() {
+                const H = state.horizon;
+                document.getElementById('tl-horizon-label').textContent = `Horizon : ${H} ans (${CURRENT_YEAR + H})`;
+                const markersEl = document.getElementById('tl-markers');
+                markersEl.innerHTML = '';
+
+                const items = [
+                    { year: state.child1Year, icon: '🎓', label: 'Enf. 1', top: '0px' },
+                    { year: state.child2Year, icon: '✈️', label: 'Enf. 2', top: '20px' },
+                    { year: state.deferredYear, icon: '🏷️', label: 'Vente', top: '0px' },
+                    { year: state.retireYear, icon: '🌴', label: 'Retraite', top: '20px' },
+                ];
+
+                items.forEach((it) => {
+                    const pct = Math.min(100, Math.max(0, (it.year / H) * 100));
+                    const el = document.createElement('div');
+                    el.className = 'absolute -translate-x-1/2 flex flex-col items-center';
+                    el.style.left = `${pct}%`;
+                    el.style.top = it.top;
+                    el.title = `${it.label} : dans ${it.year} ans`;
+                    el.innerHTML = `<span class="text-sm leading-none drop-shadow-sm">${it.icon}</span>`;
+                    markersEl.appendChild(el);
+                });
+            }
+
+            function renderVerdictAndKPIs(checkedResults) {
+                const banner = document.getElementById('verdict-banner');
+                const stayRes = lastResults['stay'];
+
+                // Trouver le meilleur scénario parmi les cochés (hors statu quo)
+                const alternatives = checkedResults.filter((r) => r.scenario.id !== 'stay');
+                let bestAlt = null;
+                if (alternatives.length > 0) {
+                    bestAlt = alternatives.reduce((best, cur) =>
+                        cur.finalNetWorth > best.finalNetWorth ? cur : best
+                    );
+                }
+
+                if (!bestAlt || !stayRes) {
+                    banner.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm';
+                    banner.innerHTML = `
+            <p class="text-sm font-bold text-slate-800">Cochez au moins un scénario de vente pour comparer avec le Statu Quo.</p>
+          `;
+                } else {
+                    const diffNetWorth = bestAlt.finalNetWorth - stayRes.finalNetWorth;
+                    const diffRetireRAV = bestAlt.avgRetireRAV - stayRes.avgRetireRAV;
+                    const diffRetireCash = bestAlt.retireCash - stayRes.retireCash;
+
+                    // Règle du seuil de pertinence
+                    if (diffNetWorth < 25000 && diffRetireRAV < 150) {
+                        banner.className = 'rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm';
+                        banner.innerHTML = `
+              <div class="flex items-start gap-3">
+                <span class="text-2xl shrink-0">⚖️</span>
+                <div>
+                  <h2 class="text-base font-extrabold text-amber-950">Vendre ne semble pas indispensable</h2>
+                  <p class="text-sm text-amber-900 mt-1 leading-relaxed">
+                    L'écart financier entre <strong>${bestAlt.scenario.name}</strong> et <strong>Rester dans la maison</strong> est trop faible
+                    (<strong>${fmtEuro(diffNetWorth, true)}</strong> de patrimoine final et <strong>${fmtEuro(diffRetireRAV, true)}/mois</strong> à la retraite)
+                    face aux frais de notaire, aux travaux et à l'énergie d'un déménagement.
+                  </p>
+                </div>
+              </div>
+            `;
+                    } else {
+                        banner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm';
+                        banner.innerHTML = `
+              <div class="flex items-start gap-3">
+                <span class="text-2xl shrink-0">🏆</span>
+                <div>
+                  <h2 class="text-base font-extrabold text-emerald-950">Scénario le plus avantageux : ${bestAlt.scenario.name}</h2>
+                  <p class="text-sm text-emerald-900 mt-1 leading-relaxed">
+                    Par rapport au Statu Quo, cette option vous apporte <strong>${fmtEuro(diffRetireCash, true)}</strong> de cash supplémentaire à l'entrée en retraite,
+                    <strong>${fmtEuro(diffRetireRAV, true)}/mois</strong> de reste à vivre à la retraite, et un patrimoine net final supérieur de
+                    <strong>${fmtEuro(diffNetWorth, true)}</strong> sur ${state.horizon} ans.
+                  </p>
+                </div>
+              </div>
+            `;
+                    }
+                }
+
+                // Remplir le sélecteur de scénario actif
+                const select = document.getElementById('active-scenario-select');
+                select.innerHTML = '';
+                checkedResults.forEach((r) => {
+                    const opt = document.createElement('option');
+                    opt.value = r.scenario.id;
+                    opt.textContent = r.scenario.name;
+                    if (r.scenario.id === state.activeScenarioId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+
+                const activeRes = lastResults[state.activeScenarioId] || checkedResults[0];
+                if (!activeRes) return;
+
+                // KPIs
+                const cashRetireEl = document.getElementById('kpi-cash-retire');
+                cashRetireEl.textContent = fmtEuro(activeRes.retireCash);
+                cashRetireEl.className = `text-2xl font-extrabold mt-1 ${activeRes.retireCash < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+                document.getElementById('kpi-cash-horizon').textContent = `À ${state.horizon} ans : ${fmtEuro(activeRes.finalCash)}`;
+
+                const ravEl = document.getElementById('kpi-rav-retire');
+                ravEl.textContent = `${fmtEuro(activeRes.avgRetireRAV)} / mois`;
+                ravEl.className = `text-2xl font-extrabold mt-1 ${activeRes.avgRetireRAV < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+                document.getElementById('kpi-rav-min').textContent = `Année la plus tendue (an ${activeRes.minResteAVivreYear}) : ${fmtEuro(activeRes.minResteAVivre)}/m`;
+
+                document.getElementById('kpi-networth').textContent = fmtEuro(activeRes.finalNetWorth);
+
+                const deficitBadge = document.getElementById('kpi-deficit-badge');
+                if (activeRes.hasDeficit || activeRes.minResteAVivre < 0) {
+                    deficitBadge.classList.remove('hidden');
+                } else {
+                    deficitBadge.classList.add('hidden');
+                }
+
+                renderLifestyleProjection(activeRes);
+                renderAnnualTable(activeRes);
+            }
+
+            function renderLifestyleProjection(res) {
+                const cashRetire = Math.max(0, res.retireCash);
+                const monthlyRente = (cashRetire * (state.savingsRate / 100)) / 12;
+                const totalMonthlyFreedom = Math.max(0, res.avgRetireRAV + monthlyRente);
+
+                // 1. Grands voyages
+                const tripCost = Math.max(500, state.tripCost || 4000);
+                const tripsPerYear = (totalMonthlyFreedom * 12) / tripCost;
+                document.getElementById('life-trips-main').textContent =
+                    tripsPerYear >= 0.5 ? `~${tripsPerYear.toFixed(1).replace('.', ',')} voyages / an` : 'Budget serré';
+                document.getElementById('life-trips-sub').textContent =
+                    `Avec votre excédent mensuel (${fmtEuro(Math.max(0, res.avgRetireRAV))}/m) + la rente de votre épargne (${fmtEuro(monthlyRente)}/m), sans entamer le capital.`;
+
+                // 2. Rente & Investissement
+                document.getElementById('life-rate-badge').textContent = `à ${state.savingsRate}%/an`;
+                document.getElementById('life-rente-main').textContent = `+${fmtEuro(monthlyRente)} / mois`;
+                document.getElementById('life-rente-sub').textContent =
+                    `Rente mensuelle générée par vos ${fmtEuro(cashRetire)} disponibles à la retraite, tout en conservant 100 % du capital intact.`;
+
+                // 3. Projet maison au soleil
+                const sunCost = Math.max(50000, state.sunHouseCost || 250000);
+                const pctCash = Math.min(100, Math.round((cashRetire / sunCost) * 100));
+                document.getElementById('life-sun-main').textContent = `${pctCash} % financé comptant`;
+                document.getElementById('life-sun-bar').style.width = `${pctCash}%`;
+                const remainingBudget = res.avgRetireRAV;
+                document.getElementById('life-sun-sub').textContent =
+                    pctCash >= 100
+                        ? `Votre cash à la retraite suffit à acheter comptant, avec encore ${fmtEuro(cashRetire - sunCost)} de réserve et ${fmtEuro(remainingBudget)}/m de reste à vivre.`
+                        : `Votre cash couvre ${fmtEuro(cashRetire)} sur ${fmtEuro(sunCost)} (reste ${fmtEuro(sunCost - cashRetire)} à compléter ou via la revente du bien principal).`;
+            }
+
+            // Plugin Chart.js pour tracer les lignes verticales des jalons
+            const milestonePlugin = {
+                id: 'milestoneLines',
+                afterDraw(chart) {
+                    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+                    const milestones = [
+                        { year: state.child1Year, label: 'Enf. 1', color: '#94a3b8' },
+                        { year: state.child2Year, label: 'Enf. 2', color: '#94a3b8' },
+                        { year: state.retireYear, label: 'Retraite', color: '#059669' },
+                    ];
+                    if (state.scenarios.deferred.checked) {
+                        milestones.push({ year: state.deferredYear, label: 'Vente diff.', color: '#2563eb' });
+                    }
+
+                    ctx.save();
+                    milestones.forEach((m, idx) => {
+                        if (m.year < 0 || m.year > state.horizon) return;
+                        const xPos = x.getPixelForValue(m.year);
+                        ctx.beginPath();
+                        ctx.setLineDash([4, 4]);
+                        ctx.strokeStyle = m.color;
+                        ctx.lineWidth = 1.2;
+                        ctx.moveTo(xPos, top);
+                        ctx.lineTo(xPos, bottom);
+                        ctx.stroke();
+
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = m.color;
+                        ctx.font = '600 10px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        const yOffset = top + 10 + (idx % 2) * 12;
+                        ctx.fillText(m.label, xPos, yOffset);
+                    });
+                    ctx.restore();
+                },
+            };
+
+            function renderChart(checkedResults) {
+                const ctx = document.getElementById('main-chart').getContext('2d');
+                const metric = state.activeChartMetric;
+                const labels = [];
+                for (let y = 0; y <= state.horizon; y++) {
+                    labels.push(`An ${y} (${CURRENT_YEAR + y})`);
+                }
+
+                const datasets = checkedResults.map((r) => ({
+                    label: r.scenario.name,
+                    data: r.rows.map((row) => Math.round(row[metric])),
+                    borderColor: r.scenario.color,
+                    backgroundColor: r.scenario.color + '18',
+                    borderWidth: r.scenario.id === state.activeScenarioId ? 3.5 : 2.2,
+                    pointRadius: 2.5,
+                    pointHoverRadius: 5,
+                    tension: 0.25,
+                    fill: false,
+                }));
+
+                if (mainChart) {
+                    mainChart.destroy();
+                }
+
+                mainChart = new Chart(ctx, {
+                    type: 'line',
+                    data: { labels, datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 16,
+                                    font: { family: 'Inter', size: 12, weight: '600' },
+                                },
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                padding: 12,
+                                titleFont: { family: 'Inter', size: 12, weight: '700' },
+                                bodyFont: { family: 'Inter', size: 12 },
+                                callbacks: {
+                                    label: (context) => {
+                                        const suffix = metric === 'resteAVivre' ? ' €/mois' : ' €';
+                                        return ` ${context.dataset.label} : ${context.parsed.y.toLocaleString('fr-FR')}${suffix}`;
+                                    },
+                                },
+                            },
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { maxTicksLimit: 8, font: { size: 11 } },
+                            },
+                            y: {
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { size: 11 },
+                                    callback: (val) => val.toLocaleString('fr-FR') + (metric === 'resteAVivre' ? ' €' : ' €'),
+                                },
+                            },
+                        },
+                    },
+                    plugins: [milestonePlugin],
+                });
+            }
+
+            function renderComparisonTable(checkedResults) {
+                const tbody = document.getElementById('comparison-tbody');
+                tbody.innerHTML = '';
+
+                checkedResults.forEach((r) => {
+                    const pros = [];
+                    const cons = [];
+
+                    if (r.scenario.id === 'stay') {
+                        pros.push('Zéro frais de notaire ni déménagement');
+                        pros.push('Confort de la maison familiale');
+                        if (state.currentWorks > 0) cons.push(`Gros travaux à financer (${fmtEuro(state.currentWorks)})`);
+                        if (state.currentCharges > 350) cons.push(`Charges mensuelles élevées (${state.currentCharges} €/m)`);
+                    } else {
+                        if (r.cashFreedAtSale > 20000) pros.push(`Libère ${fmtEuro(r.cashFreedAtSale)} de cash net`);
+                        if (r.avgRetireRAV > (lastResults['stay']?.avgRetireRAV || 0) + 150) {
+                            pros.push('Améliore nettement le budget retraite');
+                        }
+                        if (r.scenario.id === 'sell_rent') {
+                            pros.push('Flexibilité totale & zéro travaux');
+                            cons.push('Loyer à vie sans bien immobilier détenu');
+                        } else {
+                            if (r.sunkCosts > 15000) cons.push(`Frais perdus notaire/travaux (${fmtEuro(r.sunkCosts)})`);
+                        }
+                        if (r.newLoanPrincipal > 0) {
+                            cons.push(`Nouveau crédit de ${fmtEuro(r.newLoanPrincipal)} à ${state.loanRate}%`);
+                        }
+                    }
+
+                    if (r.hasDeficit || r.minResteAVivre < 0) {
+                        cons.push(`Trésorerie tendue (an ${r.minResteAVivreYear} : ${fmtEuro(r.minResteAVivre)}/m)`);
+                    } else if (pros.length < 2) {
+                        pros.push('Trésorerie toujours positive sur la période');
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/70 transition';
+                    tr.innerHTML = `
+            <td class="py-3 pr-3 font-bold text-slate-900 whitespace-nowrap">
+              <span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${r.scenario.color}"></span>
+              ${r.scenario.name}
+            </td>
+            <td class="py-3 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEuro(r.sunkCosts)}</td>
+            <td class="py-3 px-2 text-right font-semibold whitespace-nowrap ${r.retireCash < 0 ? 'text-rose-600' : 'text-slate-900'}">${fmtEuro(r.retireCash)}</td>
+            <td class="py-3 px-2 text-right font-semibold whitespace-nowrap ${r.avgRetireRAV < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtEuro(r.avgRetireRAV)}/m</td>
+            <td class="py-3 px-2 text-right font-extrabold text-slate-900 whitespace-nowrap">${fmtEuro(r.finalNetWorth)}</td>
+            <td class="py-3 px-3 text-xs text-emerald-800">
+              ${pros.map((p) => `<div>✓ ${p}</div>`).join('')}
+            </td>
+            <td class="py-3 pl-3 text-xs text-amber-800">
+              ${cons.length ? cons.map((c) => `<div>• ${c}</div>`).join('') : '<span class="text-slate-400">RAS</span>'}
+            </td>
+          `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function renderAnnualTable(res) {
+                const tbody = document.getElementById('annual-tbody');
+                tbody.innerHTML = '';
+
+                res.rows.forEach((row) => {
+                    const tr = document.createElement('tr');
+                    tr.className = row.year === state.retireYear ? 'bg-emerald-50/50 font-medium' : 'hover:bg-slate-50';
+                    tr.innerHTML = `
+            <td class="py-2 pr-2 font-semibold text-slate-800 whitespace-nowrap">An ${row.year} (${row.calYear})</td>
+            <td class="py-2 px-2 text-slate-600">${row.events.join(', ') || '—'}</td>
+            <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.income)}</td>
+            <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.housing)}</td>
+            <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.children)}</td>
+            <td class="py-2 px-2 text-right font-semibold whitespace-nowrap ${row.resteAVivre < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtEuro(row.resteAVivre)}</td>
+            <td class="py-2 px-2 text-right font-semibold whitespace-nowrap ${row.cash < 0 ? 'text-rose-600' : 'text-slate-900'}">${fmtEuro(row.cash)}</td>
+            <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.houseValue)}</td>
+            <td class="py-2 pl-2 text-right font-bold text-slate-900 whitespace-nowrap">${fmtEuro(row.netWorth)}</td>
+          `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // ==================== ORCHESTRATION ====================
+            function recalculateAll(rebuildCards = true) {
+                lastResults = {};
+                Object.values(state.scenarios).forEach((sc) => {
+                    lastResults[sc.id] = simulateScenario(sc);
+                });
+
+                const checkedResults = Object.values(lastResults).filter((r) => r.scenario.checked);
+                if (rebuildCards) renderScenarioCards();
+                renderTimelineVisual();
+                renderVerdictAndKPIs(checkedResults);
+                renderChart(checkedResults);
+                renderComparisonTable(checkedResults);
+            }
+
+            function syncInputsFromState() {
+                const numericFields = [
+                    'houseValue', 'currentCRD', 'currentPayment', 'currentLoanYears', 'currentCharges', 'currentWorks',
+                    'incomeNow', 'incomeRetire', 'livingCosts', 'child1Cost', 'child2Cost',
+                    'horizon', 'child1Year', 'child2Year', 'retireYear', 'deferredYear',
+                    'loanRate', 'insRate', 'notaryRate', 'savingsRate', 'immoRate',
+                ];
+                numericFields.forEach((f) => {
+                    const el = document.getElementById('in-' + f);
+                    if (el) el.value = state[f];
+                });
+
+                document.getElementById('ref-tripCost').value = state.tripCost;
+                document.getElementById('ref-sunHouseCost').value = state.sunHouseCost;
+                updateRangeLabels();
+            }
+
+            function updateRangeLabels() {
+                document.getElementById('val-horizon').textContent = `${state.horizon} ans`;
+                document.getElementById('val-child1Year').textContent = state.child1Year === 0 ? 'Déjà parti' : `dans ${state.child1Year} an${state.child1Year > 1 ? 's' : ''}`;
+                document.getElementById('val-child2Year').textContent = state.child2Year === 0 ? 'Déjà parti' : `dans ${state.child2Year} an${state.child2Year > 1 ? 's' : ''}`;
+                document.getElementById('val-retireYear').textContent = `dans ${state.retireYear} an${state.retireYear > 1 ? 's' : ''}`;
+                document.getElementById('val-deferredYear').textContent = `dans ${state.deferredYear} an${state.deferredYear > 1 ? 's' : ''}`;
+            }
+
+            // ==================== INITIALISATION DES ÉVÉNEMENTS ====================
+            function initEvents() {
+                // Accordéons
+                document.querySelectorAll('.accordion-toggle').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const target = document.getElementById(btn.getAttribute('data-target'));
+                        const icon = btn.querySelector('svg');
+                        const isHidden = target.classList.contains('hidden');
+                        target.classList.toggle('hidden', !isHidden);
+                        if (icon) icon.classList.toggle('rotate-180', isHidden);
+                    });
+                });
+
+                // Inputs principaux
+                const numericFields = [
+                    'houseValue', 'currentCRD', 'currentPayment', 'currentLoanYears', 'currentCharges', 'currentWorks',
+                    'incomeNow', 'incomeRetire', 'livingCosts', 'child1Cost', 'child2Cost',
+                    'horizon', 'child1Year', 'child2Year', 'retireYear', 'deferredYear',
+                    'loanRate', 'insRate', 'notaryRate', 'savingsRate', 'immoRate',
+                ];
+                numericFields.forEach((f) => {
+                    const el = document.getElementById('in-' + f);
+                    if (!el) return;
+                    el.addEventListener('input', (e) => {
+                        state[f] = parseFloat(e.target.value) || 0;
+                        updateRangeLabels();
+                        saveState();
+                        recalculateAll(f === 'deferredYear');
+                    });
+                });
+
+                // Boutons rapides notaire
+                document.getElementById('btn-notaire-ancien').addEventListener('click', () => {
+                    state.notaryRate = 7.5;
+                    document.getElementById('in-notaryRate').value = 7.5;
+                    saveState();
+                    recalculateAll(false);
+                });
+                document.getElementById('btn-notaire-neuf').addEventListener('click', () => {
+                    state.notaryRate = 2.5;
+                    document.getElementById('in-notaryRate').value = 2.5;
+                    saveState();
+                    recalculateAll(false);
+                });
+
+                // Coûts de référence Qualité de vie
+                document.getElementById('ref-tripCost').addEventListener('input', (e) => {
+                    state.tripCost = Math.max(500, parseFloat(e.target.value) || 4000);
+                    saveState();
+                    if (lastResults[state.activeScenarioId]) renderLifestyleProjection(lastResults[state.activeScenarioId]);
+                });
+                document.getElementById('ref-sunHouseCost').addEventListener('input', (e) => {
+                    state.sunHouseCost = Math.max(50000, parseFloat(e.target.value) || 250000);
+                    saveState();
+                    if (lastResults[state.activeScenarioId]) renderLifestyleProjection(lastResults[state.activeScenarioId]);
+                });
+
+                // Sélecteur de scénario actif
+                document.getElementById('active-scenario-select').addEventListener('change', (e) => {
+                    state.activeScenarioId = e.target.value;
+                    saveState();
+                    const checkedResults = Object.values(lastResults).filter((r) => r.scenario.checked);
+                    renderVerdictAndKPIs(checkedResults);
+                    renderChart(checkedResults);
+                });
+
+                // Onglets graphique
+                document.querySelectorAll('.chart-tab').forEach((tab) => {
+                    tab.addEventListener('click', () => {
+                        state.activeChartMetric = tab.getAttribute('data-metric');
+                        syncChartTabUI();
+                        saveState();
+                        const checkedResults = Object.values(lastResults).filter((r) => r.scenario.checked);
+                        renderChart(checkedResults);
+                    });
+                });
+
+                // Historique localStorage
+                const btnSaveHistory = document.getElementById('btn-save-history');
+                if (btnSaveHistory) {
+                    btnSaveHistory.addEventListener('click', saveCurrentToHistory);
+                }
+                const historyNameInput = document.getElementById('history-name-input');
+                if (historyNameInput) {
+                    historyNameInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            saveCurrentToHistory();
+                        }
+                    });
+                }
+
+                // Sauvegarder JSON
+                document.getElementById('btn-save-json').addEventListener('click', () => {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `simulation-patrimoine-${CURRENT_YEAR}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Simulation sauvegardée en .json !', 'success');
+                });
+
+                // Charger JSON
+                document.getElementById('input-load-json').addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        try {
+                            const parsed = JSON.parse(ev.target.result);
+                            state = mergeStateWithDefaults(parsed);
+                            saveState();
+                            syncInputsFromState();
+                            syncChartTabUI();
+                            recalculateAll(true);
+                            showToast('Fichier chargé avec succès !', 'success');
+                        } catch (err) {
+                            showToast('Fichier JSON invalide.', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                });
+
+                // Exporter CSV
+                document.getElementById('btn-export-csv').addEventListener('click', () => {
+                    const res = lastResults[state.activeScenarioId];
+                    if (!res) return;
+                    const headers = ['Annee', 'Calendrier', 'Evenements', 'Revenus_Mois', 'Logement_Mois', 'Enfants_Mois', 'Reste_a_Vivre_Mois', 'Cash_Cumule', 'Valeur_Bien', 'Dette_Restante', 'Patrimoine_Net'];
+                    const lines = [headers.join(';')];
+                    res.rows.forEach((r) => {
+                        lines.push([
+                            r.year,
+                            r.calYear,
+                            `"${r.events.join(' / ')}"`,
+                            Math.round(r.income),
+                            Math.round(r.housing),
+                            Math.round(r.children),
+                            Math.round(r.resteAVivre),
+                            Math.round(r.cash),
+                            Math.round(r.houseValue),
+                            Math.round(r.debt),
+                            Math.round(r.netWorth),
+                        ].join(';'));
+                    });
+                    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `tableau-${res.scenario.id}-${CURRENT_YEAR}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Tableau annuel exporté en .csv !', 'success');
+                });
+
+                // Réinitialisation avec modale personnalisée
+                const modal = document.getElementById('reset-modal');
+                document.getElementById('btn-reset').addEventListener('click', () => {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+                document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                });
+                document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+                    state = deepClone(DEFAULT_STATE);
+                    saveState();
+                    syncInputsFromState();
+                    syncChartTabUI();
+                    recalculateAll(true);
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    showToast('Paramètres réinitialisés.', 'info');
+                });
+            }
+
+            // Lancement
+            syncInputsFromState();
+            syncChartTabUI();
+            initEvents();
+            recalculateAll(true);
+            renderHistoryList();
+        })();
+    </script>
+</body>
+
+</html>
