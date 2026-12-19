@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Simulateur Patrimoine &amp; Retraite — Rester ou Vendre ?</title>
+    <title>Simulateur Immobilier — Rester ou Vendre ? (Reste à vivre)</title>
     <!-- Police Inter pour une lisibilité optimale -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -105,10 +105,10 @@
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
-                        Simulateur Patrimoine &amp; Retraite
+                        Simulateur Immobilier : Rester ou Vendre ?
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 flex items-center gap-1.5">
-                        <span>Rester ou Vendre ?</span>
+                        <span>Comparez votre reste à vivre mois par mois</span>
                         <span class="hidden sm:inline">•</span>
                         <span
                             class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-medium">
@@ -216,6 +216,9 @@
                             <input type="number" id="in-currentCharges" step="20" min="0"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
+                    </div>
+                    <div id="loan-coherence-warning"
+                        class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 leading-snug">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Gros travaux prévus si on reste
@@ -350,7 +353,7 @@
                         </div>
                         <div>
                             <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                                <span>🌴 Passage à la retraite</span>
+                                <span>🌴 Passage à la retraite (baisse revenus)</span>
                                 <span id="val-retireYear" class="text-emerald-700 font-bold">dans 8 ans</span>
                             </div>
                             <input type="range" id="in-retireYear" min="1" max="25" step="1" class="w-full" />
@@ -426,6 +429,25 @@
                             <input type="number" id="in-immoRate" step="0.1" min="-5" max="8"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700">
+                            <span>Part du reste à vivre épargnée (%)</span>
+                            <span id="val-savingsSharePct" class="text-blue-600 font-bold">0 %</span>
+                        </div>
+                        <input type="range" id="in-savingsSharePct" min="0" max="100" step="5" class="w-full" />
+                        <p class="text-[11px] text-slate-500 leading-snug">
+                            0 % = vous profitez de votre reste à vivre au quotidien ; augmentez si vous placez une
+                            partie de l'excédent.
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Évolution annuelle du loyer
+                            (%)</label>
+                        <input type="number" id="in-rentInflationRate" step="0.1" min="0" max="5"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <p class="text-[11px] text-slate-400 mt-1">0 % = euros constants (comme les revenus et charges).
+                        </p>
                     </div>
                 </div>
             </section>
@@ -506,33 +528,46 @@
 
                 <!-- 3 Cartes KPI -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Cash disponible à la
-                            retraite</p>
-                        <p id="kpi-cash-retire" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
-                        <p id="kpi-cash-horizon" class="text-xs text-slate-500 mt-1">À l'horizon : —</p>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">💶 Reste à vivre
+                                mensuel</p>
+                            <p id="kpi-rav-now" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+                        </div>
+                        <div class="mt-2 space-y-1">
+                            <p id="kpi-rav-evolution" class="text-xs text-slate-600 leading-snug">—</p>
+                            <p id="kpi-rav-min" class="text-[11px] text-slate-500">Année la plus tendue : —</p>
+                        </div>
                     </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Reste à vivre (retraite)
-                        </p>
-                        <p id="kpi-rav-retire" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
-                        <p id="kpi-rav-min" class="text-xs text-slate-500 mt-1">Année la plus tendue : —</p>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <p id="kpi-op-label" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">💰
+                                Bilan vente / rachat</p>
+                            <p id="kpi-op-main" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+                        </div>
+                        <div class="mt-2 space-y-1">
+                            <p id="kpi-op-sub" class="text-xs text-slate-600 leading-snug">—</p>
+                            <p id="kpi-op-netgain" class="text-[11px] font-semibold text-slate-700 leading-snug"></p>
+                        </div>
                     </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Patrimoine Net final</p>
-                        <p id="kpi-networth" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
-                        <p id="kpi-networth-sub" class="text-xs text-slate-500 mt-1">Immo + Cash − Dettes</p>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">🔑 Fin de maison à
+                                payer</p>
+                            <p id="kpi-loan-end-main" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 leading-tight">—</p>
+                        </div>
+                        <p id="kpi-loan-end-sub" class="text-xs text-slate-600 mt-2 leading-snug">—</p>
                     </div>
                 </div>
             </section>
 
-            <!-- SECTION C : PROJECTION CONCRÈTE "QUALITÉ DE VIE À LA RETRAITE" -->
+            <!-- SECTION C : PROJECTION CONCRÈTE AU QUOTIDIEN -->
             <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">✨ Votre qualité de vie concrète à la retraite
+                        <h2 class="text-base font-bold text-slate-900">✨ Ce que permet votre budget au quotidien
                         </h2>
-                        <p class="text-xs text-slate-500">Traduction pratique du cash disponible et du budget mensuel
+                        <p class="text-xs text-slate-500">Traduction concrète de votre reste à vivre et du cash libéré
                             pour le scénario sélectionné.</p>
                     </div>
                     <div class="flex items-center gap-2 text-xs text-slate-500">
@@ -607,18 +642,18 @@
                     <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
                         <button type="button"
                             class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+                            data-metric="resteAVivre">
+                            📅 Reste à vivre / mois
+                        </button>
+                        <button type="button"
+                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
                             data-metric="cash">
                             💶 Cash disponible
                         </button>
                         <button type="button"
                             class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
                             data-metric="netWorth">
-                            🏛️ Patrimoine Net
-                        </button>
-                        <button type="button"
-                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
-                            data-metric="resteAVivre">
-                            📅 Reste à vivre / mois
+                            🏛️ Patrimoine net (indicatif)
                         </button>
                     </div>
                 </div>
@@ -640,12 +675,12 @@
                         <thead>
                             <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
                                 <th class="py-2.5 pr-3 font-semibold">Scénario</th>
-                                <th class="py-2.5 px-2 font-semibold text-right">Frais perdus</th>
-                                <th class="py-2.5 px-2 font-semibold text-right">Cash retraite</th>
-                                <th class="py-2.5 px-2 font-semibold text-right">Reste à vivre</th>
-                                <th class="py-2.5 px-2 font-semibold text-right">Patrimoine final</th>
-                                <th class="py-2.5 px-3 font-semibold">Points forts</th>
-                                <th class="py-2.5 pl-3 font-semibold">Points de vigilance</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Cash libéré / Ré-emprunt</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Coût perdu (notaire + travaux + intérêts)</th>
+                                <th class="py-2.5 px-2 font-semibold">🔑 Fin maison à payer</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Reste à vivre (actuel → après retraite)</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Patrimoine net (indicatif)</th>
+                                <th class="py-2.5 pl-3 font-semibold">Points forts &amp; Vigilances</th>
                             </tr>
                         </thead>
                         <tbody id="comparison-tbody" class="divide-y divide-slate-100">
@@ -713,10 +748,12 @@
 
             // État par défaut (valeurs fictives réalistes)
             const DEFAULT_STATE = {
+                schemaVersion: 2,
+
                 // Bloc 1 : Maison actuelle
-                houseValue: 320000,
+                houseValue: 360000,
                 currentCRD: 85000,
-                currentPayment: 1050,
+                currentPayment: 1080,
                 currentLoanYears: 7,
                 currentCharges: 420,
                 currentWorks: 25000,
@@ -735,20 +772,22 @@
                 retireYear: 8,
                 deferredYear: 8,
 
-                // Bloc 4 : Taux
+                // Bloc 4 : Taux & Hypothèses
                 loanRate: 3.4,
                 insRate: 0.45,
                 notaryRate: 7.5,
                 savingsRate: 3.5,
                 immoRate: 1.0,
+                savingsSharePct: 0,
+                rentInflationRate: 0,
 
-                // Coûts de référence Qualité de vie
+                // Coûts de référence projection quotidienne
                 tripCost: 4000,
                 sunHouseCost: 250000,
 
-                // Scénario actif pour les KPI / Détail
+                // Scénario actif & graphique affiché par défaut
                 activeScenarioId: 'sell_cheaper',
-                activeChartMetric: 'cash',
+                activeChartMetric: 'resteAVivre',
 
                 // 5 Scénarios cochables & modulables
                 scenarios: {
@@ -766,35 +805,38 @@
                         shortName: 'Vente différée',
                         color: '#2563eb',
                         checked: true,
-                        desc: 'Vendre à l\'année choisie pour acheter plus petit.',
+                        desc: 'Vendre en fin d\'année choisie pour acheter plus petit.',
                         buyPrice: 210000,
                         works: 15000,
                         charges: 250,
                         loanDuration: 15,
+                        cashKeep: 0,
                     },
                     sell_cheaper: {
                         id: 'sell_cheaper',
-                        name: 'Vendre → Moins cher',
-                        shortName: 'Moins cher',
+                        name: 'Vendre → Moins cher (vivre mieux, 0 crédit)',
+                        shortName: 'Moins cher (0 crédit)',
                         color: '#059669',
                         checked: true,
-                        desc: 'Rachat immédiat plus petit + placement du cash.',
+                        desc: 'Rachat immédiat plus petit, sans crédit si l\'apport suffit.',
                         buyPrice: 210000,
                         works: 15000,
                         charges: 250,
                         loanDuration: 15,
+                        cashKeep: 0,
                     },
                     sell_pricier: {
                         id: 'sell_pricier',
-                        name: 'Vendre → Plus cher',
-                        shortName: 'Plus cher',
+                        name: 'Vendre → Plus cher (avec ré-emprunt)',
+                        shortName: 'Plus cher (ré-emprunt)',
                         color: '#d97706',
-                        checked: false,
-                        desc: 'Rachat coup de cœur avec nouveau crédit.',
-                        buyPrice: 390000,
+                        checked: true,
+                        desc: 'Rachat supérieur financé avec un nouveau crédit.',
+                        buyPrice: 420000,
                         works: 20000,
                         charges: 380,
                         loanDuration: 15,
+                        cashKeep: 0,
                     },
                     sell_rent: {
                         id: 'sell_rent',
@@ -802,7 +844,7 @@
                         shortName: 'Location + Cash',
                         color: '#7c3aed',
                         checked: false,
-                        desc: 'Tout le capital net est placé, vous louez.',
+                        desc: 'Tout le capital net est libéré, vous louez en euros constants.',
                         rent: 1050,
                     },
                 },
@@ -821,11 +863,25 @@
                 const merged = Object.assign(deepClone(DEFAULT_STATE), parsed || {});
                 if (parsed && parsed.scenarios) {
                     for (const key of Object.keys(DEFAULT_STATE.scenarios)) {
+                        const defSc = DEFAULT_STATE.scenarios[key];
+                        const userSc = parsed.scenarios[key] || {};
                         merged.scenarios[key] = Object.assign(
-                            deepClone(DEFAULT_STATE.scenarios[key]),
-                            parsed.scenarios[key] || {}
+                            deepClone(defSc),
+                            userSc,
+                            {
+                                name: defSc.name,
+                                shortName: defSc.shortName,
+                                desc: defSc.desc,
+                                color: defSc.color,
+                            }
                         );
                     }
+                }
+                if (!parsed || (parsed.schemaVersion || 1) < 2) {
+                    merged.activeChartMetric = 'resteAVivre';
+                    merged.savingsSharePct = 0;
+                    merged.rentInflationRate = 0;
+                    merged.schemaVersion = 2;
                 }
                 return merged;
             }
@@ -876,23 +932,29 @@
                 const alternatives = checkedResults.filter((r) => r.scenario.id !== 'stay');
                 let bestAlt = null;
                 if (alternatives.length > 0) {
-                    bestAlt = alternatives.reduce((best, cur) =>
-                        cur.finalNetWorth > best.finalNetWorth ? cur : best
-                    );
+                    bestAlt = alternatives.reduce((best, cur) => {
+                        if (Math.abs(cur.avgRAV - best.avgRAV) > 1) {
+                            return cur.avgRAV > best.avgRAV ? cur : best;
+                        }
+                        return (cur.cashLibere - cur.newLoanPrincipal) > (best.cashLibere - best.newLoanPrincipal) ? cur : best;
+                    });
                 }
 
                 if (!bestAlt || !stayRes) {
                     const fallback = lastResults[state.activeScenarioId] || checkedResults[0];
                     if (!fallback) return 'Aucun scénario sélectionné';
-                    return `${fallback.scenario.shortName} — Patrimoine ${fmtEuro(fallback.finalNetWorth)}`;
+                    return `${fallback.scenario.shortName} — ${fmtEuro(fallback.ravNow)}/m aujourd'hui`;
                 }
 
-                const diffNetWorth = bestAlt.finalNetWorth - stayRes.finalNetWorth;
-                const diffRetireRAV = bestAlt.avgRetireRAV - stayRes.avgRetireRAV;
-                if (diffNetWorth < 25000 && diffRetireRAV < 150) {
-                    return `⚖️ Rester conseillé (${fmtEuro(diffNetWorth, true)} / ${fmtEuro(diffRetireRAV, true)}/m)`;
+                const diffAvgRAV = bestAlt.avgRAV - stayRes.avgRAV;
+                const diffNowRAV = bestAlt.ravNow - stayRes.ravNow;
+                const creditTag = bestAlt.scenario.id === 'sell_rent'
+                    ? 'Location'
+                    : (bestAlt.newLoanPrincipal <= 0 ? '0 crédit' : `Ré-emprunt ${fmtEuro(bestAlt.newLoanPrincipal)}`);
+                if (diffAvgRAV < 80 && diffNowRAV < 120) {
+                    return `⚖️ Rester conseillé (${fmtEuro(diffAvgRAV, true)}/m moy.)`;
                 }
-                return `🏆 ${bestAlt.scenario.shortName} (${fmtEuro(diffNetWorth, true)} / ${fmtEuro(diffRetireRAV, true)}/m)`;
+                return `🏆 ${bestAlt.scenario.shortName} (${fmtEuro(diffAvgRAV, true)}/m moy. · ${creditTag})`;
             }
 
             function renderHistoryList() {
@@ -1078,85 +1140,165 @@
             }
 
             /**
+             * Calcule le bilan exact d'une opération de vente + rachat
+             */
+            function computeSaleBuyOperation(salePrice, crdAtSale, buyPrice, works, notaryFactor, desiredCashKeep, loanDuration) {
+                const apportNetVente = salePrice - crdAtSale;
+                const notaryFees = buyPrice * notaryFactor;
+                const coutTotalRachat = buyPrice + notaryFees + works;
+                const keep = Math.max(0, desiredCashKeep || 0);
+                const needed = coutTotalRachat + keep;
+
+                let newLoanPrincipal = 0;
+                let cashLibere = 0;
+                if (apportNetVente >= needed) {
+                    newLoanPrincipal = 0;
+                    cashLibere = apportNetVente - coutTotalRachat;
+                } else {
+                    newLoanPrincipal = needed - apportNetVente;
+                    cashLibere = keep;
+                }
+
+                const newLoanMonthly = newLoanPrincipal > 0
+                    ? computeMonthlyLoanPayment(newLoanPrincipal, state.loanRate, state.insRate, loanDuration)
+                    : 0;
+                const newLoanTotalCost = newLoanPrincipal > 0
+                    ? Math.max(0, (newLoanMonthly * 12 * loanDuration) - newLoanPrincipal)
+                    : 0;
+                const gainNetReel = apportNetVente - notaryFees - works - newLoanTotalCost;
+
+                return {
+                    apportNetVente,
+                    notaryFees,
+                    worksAtSale: works,
+                    coutTotalRachat,
+                    cashLibere,
+                    newLoanPrincipal,
+                    newLoanMonthly,
+                    newLoanTotalCost,
+                    gainNetReel,
+                };
+            }
+
+            /**
              * Simule un scénario complet sur l'horizon H (0 à H)
              */
             function simulateScenario(sc) {
                 const H = state.horizon;
                 const rSavings = state.savingsRate / 100;
                 const rImmo = state.immoRate / 100;
+                const rRent = Math.max(0, state.rentInflationRate || 0) / 100;
                 const notaryFactor = state.notaryRate / 100;
+                const savingsSharePct = Math.min(100, Math.max(0, state.savingsSharePct || 0));
 
                 let cash = 0;
-                let cashFreedAtSale = 0;
-                let sunkCosts = 0; // Frais de notaire + travaux perdus
                 let ownedHouseBaseValue = state.houseValue;
                 let ownsCurrentHouse = true;
                 let ownsNewHouse = false;
 
-                // Nouveau crédit éventuel
+                // Bilan opération vente/rachat
+                let apportNetVente = 0;
+                let notaryFees = 0;
+                let worksAtSale = 0;
+                let coutTotalRachat = 0;
+                let cashLibere = 0;
+                let gainNetReel = 0;
+                let currentWorksPaid = 0;
+                let saleExecuted = false;
+
+                // Crédit
                 let newLoanPrincipal = 0;
-                let newLoanDuration = sc.loanDuration || 15;
+                let newLoanDuration = Math.max(1, sc.loanDuration || 15);
                 let newLoanStartYear = -1;
                 let newLoanMonthly = 0;
+                let newLoanTotalCost = 0;
+                let loanEndYear = (state.currentCRD > 0 && state.currentLoanYears > 0) ? state.currentLoanYears : 0;
+                let freedLoanMonthly = loanEndYear > 0 ? state.currentPayment : 0;
 
                 // Traitement vente immédiate à t = 0
                 if (sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') {
-                    const netSale = state.houseValue - state.currentCRD;
-                    const notaryFees = sc.buyPrice * notaryFactor;
-                    const totalBuyCost = sc.buyPrice + notaryFees + sc.works;
-                    sunkCosts = notaryFees + sc.works;
+                    const op = computeSaleBuyOperation(
+                        state.houseValue,
+                        state.currentCRD,
+                        sc.buyPrice,
+                        sc.works,
+                        notaryFactor,
+                        sc.cashKeep,
+                        newLoanDuration
+                    );
+                    apportNetVente = op.apportNetVente;
+                    notaryFees = op.notaryFees;
+                    worksAtSale = op.worksAtSale;
+                    coutTotalRachat = op.coutTotalRachat;
+                    cashLibere = op.cashLibere;
+                    newLoanPrincipal = op.newLoanPrincipal;
+                    newLoanMonthly = op.newLoanMonthly;
+                    newLoanTotalCost = op.newLoanTotalCost;
+                    gainNetReel = op.gainNetReel;
 
-                    const balance = netSale - totalBuyCost;
-                    if (balance >= 0) {
-                        cash = balance;
-                        cashFreedAtSale = balance;
-                    } else {
-                        newLoanPrincipal = -balance;
-                        newLoanStartYear = 0;
-                        newLoanMonthly = computeMonthlyLoanPayment(newLoanPrincipal, state.loanRate, state.insRate, newLoanDuration);
-                        cash = 0;
-                        cashFreedAtSale = balance; // négatif = besoin de financement
-                    }
+                    cash = cashLibere;
                     ownsCurrentHouse = false;
                     ownsNewHouse = true;
                     ownedHouseBaseValue = sc.buyPrice;
+                    saleExecuted = true;
+                    if (newLoanPrincipal > 0) {
+                        newLoanStartYear = 0;
+                        loanEndYear = newLoanDuration;
+                        freedLoanMonthly = newLoanMonthly;
+                    } else {
+                        newLoanStartYear = -1;
+                        loanEndYear = 0;
+                        freedLoanMonthly = (state.currentCRD > 0 && state.currentLoanYears > 0) ? state.currentPayment : 0;
+                    }
                 } else if (sc.id === 'sell_rent') {
-                    const netSale = Math.max(0, state.houseValue - state.currentCRD);
-                    cash = netSale;
-                    cashFreedAtSale = netSale;
-                    sunkCosts = 0;
+                    apportNetVente = Math.max(0, state.houseValue - state.currentCRD);
+                    cash = apportNetVente;
+                    cashLibere = apportNetVente;
+                    gainNetReel = apportNetVente;
                     ownsCurrentHouse = false;
                     ownsNewHouse = false;
                     ownedHouseBaseValue = 0;
+                    saleExecuted = true;
+                    loanEndYear = null;
+                    freedLoanMonthly = 0;
                 }
 
                 const rows = [];
                 let minResteAVivre = Infinity;
-                let minResteAVivreYear = 1;
+                let minResteAVivreYear = 0;
                 let hasDeficit = false;
                 let retireCash = 0;
                 let retireResteAVivreSum = 0;
                 let retireYearsCount = 0;
+                let totalRAVSum = 0;
 
-                // Année 0 (point de départ)
-                const debt0 = ownsCurrentHouse ? state.currentCRD : newLoanPrincipal;
+                // Année 0 (point de départ aujourd'hui)
+                const debt0 = ownsCurrentHouse ? state.currentCRD : (ownsNewHouse ? newLoanPrincipal : 0);
                 const houseVal0 = ownsCurrentHouse ? state.houseValue : (ownsNewHouse ? ownedHouseBaseValue : 0);
+                const housing0 = ownsCurrentHouse
+                    ? ((state.currentCRD > 0 && state.currentLoanYears > 0) ? state.currentPayment : 0) + state.currentCharges
+                    : (sc.id === 'sell_rent' ? sc.rent : newLoanMonthly + sc.charges);
+                const children0 = (state.child1Year > 0 ? state.child1Cost : 0) + (state.child2Year > 0 ? state.child2Cost : 0);
+                const rav0 = state.incomeNow - housing0 - children0 - state.livingCosts;
+                const events0 = sc.id.startsWith('sell_') ? ['Vente initiale'] : ['Départ'];
+                if ((sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') && newLoanPrincipal <= 0) {
+                    events0.push('🔑 Payée immédiatement');
+                }
+
                 rows.push({
                     year: 0,
                     calYear: CURRENT_YEAR,
-                    events: sc.id.startsWith('sell_') ? ['Vente initiale'] : ['Départ'],
+                    events: events0,
                     income: state.incomeNow,
-                    housing: ownsCurrentHouse
-                        ? (state.currentLoanYears > 0 ? state.currentPayment : 0) + state.currentCharges
-                        : (sc.id === 'sell_rent' ? sc.rent : newLoanMonthly + sc.charges),
-                    children: (state.child1Year > 0 ? state.child1Cost : 0) + (state.child2Year > 0 ? state.child2Cost : 0),
-                    resteAVivre: 0,
+                    housing: housing0,
+                    children: children0,
+                    resteAVivre: rav0,
                     cash: cash,
                     houseValue: houseVal0,
                     debt: debt0,
                     netWorth: houseVal0 + cash - debt0,
                 });
-                rows[0].resteAVivre = rows[0].income - rows[0].housing - rows[0].children - state.livingCosts;
+                if (cash < 0) hasDeficit = true;
 
                 // Boucle année 1 à H
                 for (let y = 1; y <= H; y++) {
@@ -1165,89 +1307,128 @@
                     if (y === state.child2Year) events.push('✈️ Départ Enf. 2');
                     if (y === state.retireYear) events.push('🌴 Retraite');
 
-                    // Vente différée à l'année choisie
-                    if (sc.id === 'deferred' && y === state.deferredYear && ownsCurrentHouse) {
-                        events.push('🏷️ Vente & Rachat');
-                        const appreciatedSale = state.houseValue * Math.pow(1 + rImmo, y);
-                        const crdAtSale = getCurrentLoanCRD(y);
-                        const appreciatedBuy = sc.buyPrice * Math.pow(1 + rImmo, y);
-                        const notaryFees = appreciatedBuy * notaryFactor;
-                        const totalBuyCost = appreciatedBuy + notaryFees + sc.works;
-                        sunkCosts += notaryFees + sc.works;
-
-                        const netOp = (appreciatedSale - crdAtSale) - totalBuyCost;
-                        cashFreedAtSale = netOp;
-                        if (cash + netOp >= 0) {
-                            cash += netOp;
-                        } else {
-                            newLoanPrincipal = -(cash + netOp);
-                            cash = 0;
-                            newLoanStartYear = y;
-                            newLoanMonthly = computeMonthlyLoanPayment(newLoanPrincipal, state.loanRate, state.insRate, newLoanDuration);
-                        }
-                        ownsCurrentHouse = false;
-                        ownsNewHouse = true;
-                        ownedHouseBaseValue = appreciatedBuy;
-                    }
-
-                    // Gros travaux maison actuelle à l'année 5 si on y est encore
-                    if (ownsCurrentHouse && y === 5 && state.currentWorks > 0) {
-                        events.push('🔧 Gros travaux');
-                        cash -= state.currentWorks;
-                        sunkCosts += state.currentWorks;
-                    }
-
-                    // Revenus du mois
+                    // Étape A : Flux de l'année y (AVANT toute vente différée en fin d'année y)
                     const isRetired = y >= state.retireYear;
                     const income = isRetired ? state.incomeRetire : state.incomeNow;
-
-                    // Charges enfants
                     const children = (y <= state.child1Year ? state.child1Cost : 0) +
                         (y <= state.child2Year ? state.child2Cost : 0);
 
-                    // Logement & Crédits mensuels
                     let housing = 0;
                     if (ownsCurrentHouse) {
-                        const loanPay = y <= state.currentLoanYears ? state.currentPayment : 0;
+                        const loanPay = (state.currentCRD > 0 && y <= state.currentLoanYears) ? state.currentPayment : 0;
                         housing = loanPay + state.currentCharges;
                     } else if (sc.id === 'sell_rent') {
-                        // Loyer indexé légèrement (même rythme que l'immo, borné >= 0)
-                        housing = sc.rent * Math.pow(1 + Math.max(0, rImmo), y);
+                        housing = sc.rent * Math.pow(1 + rRent, y);
                     } else if (ownsNewHouse) {
                         const elapsed = y - newLoanStartYear;
-                        const loanPay = (newLoanPrincipal > 0 && elapsed > 0 && elapsed <= newLoanDuration) ? newLoanMonthly : 0;
+                        const loanPay = (newLoanPrincipal > 0 && elapsed >= 1 && elapsed <= newLoanDuration) ? newLoanMonthly : 0;
                         housing = loanPay + sc.charges;
                     }
 
-                    // Reste à vivre mensuel réaliste
                     const resteAVivre = income - housing - children - state.livingCosts;
+                    totalRAVSum += resteAVivre;
                     if (resteAVivre < minResteAVivre) {
                         minResteAVivre = resteAVivre;
                         minResteAVivreYear = y;
                     }
 
-                    // Capitalisation du cash : intérêts uniquement si cash positif
+                    // Capitalisation du cash existant (AVANT produit de vente différée -> zéro intérêt rétroactif)
                     if (cash > 0) {
                         cash = cash * (1 + rSavings);
                     }
-                    cash += resteAVivre * 12;
+                    const annualRAV = resteAVivre * 12;
+                    cash += annualRAV >= 0 ? annualRAV * (savingsSharePct / 100) : annualRAV;
 
-                    if (cash < 0) {
-                        hasDeficit = true;
+                    // Gros travaux maison actuelle à l'année 5 si on y reste au-delà de l'année 5
+                    if (ownsCurrentHouse && y === 5 && state.currentWorks > 0 && !(sc.id === 'deferred' && y === state.deferredYear)) {
+                        events.push('🔧 Gros travaux');
+                        cash -= state.currentWorks;
+                        currentWorksPaid += state.currentWorks;
                     }
 
-                    // Valeur du bien et dette restante
+                    // Fin du crédit actuel soldé à l'année exacte
+                    if (ownsCurrentHouse && state.currentCRD > 0 && state.currentLoanYears > 0 && y === state.currentLoanYears) {
+                        if (sc.id === 'stay' || (sc.id === 'deferred' && state.currentLoanYears < state.deferredYear)) {
+                            events.push('🔑 Fin maison à payer');
+                        }
+                    }
+
+                    // Étape B : Vente différée à la FIN de l'année deferredYear (les nouvelles charges démarrent à y = deferredYear + 1)
+                    if (sc.id === 'deferred' && y === state.deferredYear && ownsCurrentHouse) {
+                        events.push('🏷️ Vente & Rachat (fin d\'année)');
+                        const salePrice = state.houseValue * Math.pow(1 + rImmo, y);
+                        const crdAtSale = getCurrentLoanCRD(y);
+                        const buyPriceAtSale = sc.buyPrice * Math.pow(1 + rImmo, y);
+                        const op = computeSaleBuyOperation(
+                            salePrice,
+                            crdAtSale,
+                            buyPriceAtSale,
+                            sc.works,
+                            notaryFactor,
+                            sc.cashKeep,
+                            newLoanDuration
+                        );
+                        apportNetVente = op.apportNetVente;
+                        notaryFees = op.notaryFees;
+                        worksAtSale = op.worksAtSale;
+                        coutTotalRachat = op.coutTotalRachat;
+                        cashLibere = op.cashLibere;
+                        newLoanPrincipal = op.newLoanPrincipal;
+                        newLoanMonthly = op.newLoanMonthly;
+                        newLoanTotalCost = op.newLoanTotalCost;
+                        gainNetReel = op.gainNetReel;
+                        saleExecuted = true;
+
+                        // Ajout sans intérêt rétroactif sur l'année de vente
+                        cash += cashLibere;
+
+                        ownsCurrentHouse = false;
+                        ownsNewHouse = true;
+                        ownedHouseBaseValue = buyPriceAtSale;
+
+                        if (newLoanPrincipal > 0) {
+                            newLoanStartYear = y;
+                            loanEndYear = y + newLoanDuration;
+                            freedLoanMonthly = newLoanMonthly;
+                        } else if (state.currentCRD > 0 && state.currentLoanYears >= y) {
+                            newLoanStartYear = -1;
+                            loanEndYear = y;
+                            freedLoanMonthly = state.currentPayment;
+                            if (!events.includes('🔑 Fin maison à payer')) {
+                                events.push('🔑 Fin maison à payer');
+                            }
+                        } else if (state.currentCRD > 0 && state.currentLoanYears > 0) {
+                            newLoanStartYear = -1;
+                            loanEndYear = state.currentLoanYears;
+                            freedLoanMonthly = state.currentPayment;
+                        } else {
+                            newLoanStartYear = -1;
+                            loanEndYear = 0;
+                            freedLoanMonthly = 0;
+                        }
+                    }
+
+                    // Étape C : Fin du nouveau crédit à l'année exacte
+                    if (ownsNewHouse && newLoanPrincipal > 0 && (y - newLoanStartYear) === newLoanDuration) {
+                        events.push('🔑 Fin maison à payer');
+                    }
+
+                    // Étape D : Valeur du bien et dette restante en fin d'année y
                     let houseVal = 0;
                     let debt = 0;
                     if (ownsCurrentHouse) {
                         houseVal = state.houseValue * Math.pow(1 + rImmo, y);
                         debt = getCurrentLoanCRD(y);
                     } else if (ownsNewHouse) {
-                        const yearsOwned = sc.id === 'deferred' ? (y - state.deferredYear) : y;
-                        houseVal = ownedHouseBaseValue * Math.pow(1 + rImmo, Math.max(0, yearsOwned));
+                        const yearsSincePurchase = sc.id === 'deferred' ? Math.max(0, y - state.deferredYear) : y;
+                        houseVal = ownedHouseBaseValue * Math.pow(1 + rImmo, yearsSincePurchase);
                         debt = newLoanPrincipal > 0
-                            ? computeRemainingPrincipal(newLoanPrincipal, state.loanRate, newLoanDuration, y - newLoanStartYear)
+                            ? computeRemainingPrincipal(newLoanPrincipal, state.loanRate, newLoanDuration, Math.max(0, y - newLoanStartYear))
                             : 0;
+                    }
+
+                    if (cash < 0) {
+                        hasDeficit = true;
                     }
 
                     const netWorth = houseVal + cash - debt;
@@ -1276,21 +1457,62 @@
                 }
 
                 const finalRow = rows[rows.length - 1];
+                const avgRAV = H > 0 ? (totalRAVSum / H) : rav0;
                 const avgRetireRAV = retireYearsCount > 0 ? (retireResteAVivreSum / retireYearsCount) : finalRow.resteAVivre;
+                const coutPerduTotal = notaryFees + worksAtSale + newLoanTotalCost + currentWorksPaid;
+
+                let loanEndLabel = '';
+                if (sc.id === 'sell_rent') {
+                    loanEndLabel = 'Location (loyer à vie)';
+                } else if (loanEndYear === 0) {
+                    loanEndLabel = 'Payée immédiatement (0 crédit)';
+                } else if (sc.id === 'deferred' && saleExecuted && newLoanPrincipal === 0 && loanEndYear === state.deferredYear) {
+                    loanEndLabel = `Dans ${loanEndYear} ans (en ${CURRENT_YEAR + loanEndYear}, à la vente)`;
+                } else {
+                    loanEndLabel = `Dans ${loanEndYear} ans (en ${CURRENT_YEAR + loanEndYear})`;
+                }
+
+                const maxChildYear = Math.max(state.child1Year, state.child2Year);
+                const ravAfterChildren = (maxChildYear > 0 && maxChildYear < H && (state.child1Cost > 0 || state.child2Cost > 0))
+                    ? rows[maxChildYear + 1].resteAVivre
+                    : null;
+                const ravAfterLoan = (loanEndYear !== null && loanEndYear > 0 && loanEndYear < H)
+                    ? rows[loanEndYear + 1].resteAVivre
+                    : null;
+                const ravAtRetire = rows[Math.min(H, state.retireYear)].resteAVivre;
 
                 return {
                     scenario: sc,
                     rows,
-                    sunkCosts,
-                    cashFreedAtSale,
-                    retireCash,
+                    saleExecuted,
+                    apportNetVente,
+                    notaryFees,
+                    worksAtSale,
+                    coutTotalRachat,
+                    currentWorksPaid,
+                    coutPerduTotal,
+                    cashLibere,
+                    cashFreedAtSale: cashLibere,
+                    gainNetReel,
+                    newLoanPrincipal,
+                    newLoanDuration,
+                    newLoanMonthly,
+                    newLoanTotalCost,
+                    loanEndYear,
+                    loanEndLabel,
+                    freedLoanMonthly,
+                    ravNow: rav0,
+                    avgRAV,
                     avgRetireRAV,
+                    ravAfterChildren,
+                    ravAfterLoan,
+                    ravAtRetire,
+                    retireCash,
                     finalCash: finalRow.cash,
                     finalNetWorth: finalRow.netWorth,
                     minResteAVivre,
                     minResteAVivreYear,
                     hasDeficit,
-                    newLoanPrincipal,
                 };
             }
 
@@ -1309,6 +1531,7 @@
 
                     let extraInputs = '';
                     if (sc.id === 'deferred' || sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') {
+                        const keepVal = sc.cashKeep || 0;
                         extraInputs = `
               <div class="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px]">
                 <div>
@@ -1323,15 +1546,17 @@
                   <label class="text-slate-500 block">Charges/mois (€)</label>
                   <input type="number" step="20" min="0" value="${sc.charges}" data-sc="${sc.id}" data-field="charges" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
                 </div>
-                ${sc.id === 'sell_pricier'
-                                ? `<div>
-                        <label class="text-slate-500 block">Crédit (ans)</label>
-                        <input type="number" step="1" min="5" max="25" value="${sc.loanDuration}" data-sc="${sc.id}" data-field="loanDuration" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
-                      </div>`
-                                : `<div class="flex items-end pb-1 text-slate-400">
-                        ${sc.id === 'deferred' ? `Vente an ${state.deferredYear}` : 'Vente immédiate'}
-                      </div>`
-                            }
+                <div>
+                  <label class="text-slate-500 block">Durée crédit (ans)</label>
+                  <input type="number" step="1" min="1" max="25" value="${sc.loanDuration || 15}" data-sc="${sc.id}" data-field="loanDuration" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+                </div>
+                <div class="col-span-2">
+                  <label class="text-slate-500 block">Poche cash gardée (€, optionnel)</label>
+                  <input type="number" step="5000" min="0" value="${keepVal}" placeholder="0" data-sc="${sc.id}" data-field="cashKeep" class="sc-input w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 font-semibold text-slate-800" />
+                </div>
+                <div class="col-span-2 text-[10px] text-slate-400">
+                  ${sc.id === 'deferred' ? `Vente en fin d'année ${state.deferredYear} (${CURRENT_YEAR + state.deferredYear})` : 'Vente & rachat immédiats'}
+                </div>
               </div>
             `;
                     } else if (sc.id === 'sell_rent') {
@@ -1416,17 +1641,47 @@
                 });
             }
 
+            function updateLoanCoherenceWarning() {
+                const warnEl = document.getElementById('loan-coherence-warning');
+                if (!warnEl) return;
+
+                const crd = Math.max(0, state.currentCRD || 0);
+                const payment = Math.max(0, state.currentPayment || 0);
+                const years = Math.max(0, state.currentLoanYears || 0);
+
+                if (crd > 0 && years === 0) {
+                    warnEl.textContent = `⚠️ Vérifiez votre crédit actuel : un capital restant dû de ${fmtEuro(crd)} est indiqué avec 0 année restante.`;
+                    warnEl.classList.remove('hidden');
+                    return;
+                }
+
+                if (crd > 0 && years > 0) {
+                    const totalScheduled = payment * 12 * years;
+                    if (totalScheduled > crd * 1.35 || totalScheduled < crd) {
+                        warnEl.textContent = `⚠️ Incohérence détectée sur le crédit actuel : mensualité × 12 × ${years} ans = ${fmtEuro(totalScheduled)}, à comparer au CRD de ${fmtEuro(crd)}.`;
+                        warnEl.classList.remove('hidden');
+                        return;
+                    }
+                }
+
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+            }
+
             function renderVerdictAndKPIs(checkedResults) {
                 const banner = document.getElementById('verdict-banner');
                 const stayRes = lastResults['stay'];
 
-                // Trouver le meilleur scénario parmi les cochés (hors statu quo)
+                // Meilleur scénario alternatif axé d'abord sur le reste à vivre mensuel
                 const alternatives = checkedResults.filter((r) => r.scenario.id !== 'stay');
                 let bestAlt = null;
                 if (alternatives.length > 0) {
-                    bestAlt = alternatives.reduce((best, cur) =>
-                        cur.finalNetWorth > best.finalNetWorth ? cur : best
-                    );
+                    bestAlt = alternatives.reduce((best, cur) => {
+                        if (Math.abs(cur.avgRAV - best.avgRAV) > 1) {
+                            return cur.avgRAV > best.avgRAV ? cur : best;
+                        }
+                        return (cur.cashLibere - cur.newLoanPrincipal) > (best.cashLibere - best.newLoanPrincipal) ? cur : best;
+                    });
                 }
 
                 if (!bestAlt || !stayRes) {
@@ -1435,22 +1690,25 @@
             <p class="text-sm font-bold text-slate-800">Cochez au moins un scénario de vente pour comparer avec le Statu Quo.</p>
           `;
                 } else {
-                    const diffNetWorth = bestAlt.finalNetWorth - stayRes.finalNetWorth;
-                    const diffRetireRAV = bestAlt.avgRetireRAV - stayRes.avgRetireRAV;
-                    const diffRetireCash = bestAlt.retireCash - stayRes.retireCash;
+                    const diffAvgRAV = bestAlt.avgRAV - stayRes.avgRAV;
+                    const diffNowRAV = bestAlt.ravNow - stayRes.ravNow;
+                    const opSummary = bestAlt.scenario.id === 'sell_rent'
+                        ? `<strong>${fmtEuro(bestAlt.cashLibere)}</strong> libérés (en location)`
+                        : (bestAlt.newLoanPrincipal > 0
+                            ? `un ré-emprunt de <strong>${fmtEuro(bestAlt.newLoanPrincipal)}</strong> (coût crédit : <strong>${fmtEuro(bestAlt.newLoanTotalCost)}</strong>)`
+                            : `<strong>${fmtEuro(bestAlt.cashLibere)}</strong> de cash net libéré (0 crédit)`);
 
-                    // Règle du seuil de pertinence
-                    if (diffNetWorth < 25000 && diffRetireRAV < 150) {
+                    if (diffAvgRAV < 80 && diffNowRAV < 120) {
                         banner.className = 'rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm';
                         banner.innerHTML = `
               <div class="flex items-start gap-3">
                 <span class="text-2xl shrink-0">⚖️</span>
                 <div>
-                  <h2 class="text-base font-extrabold text-amber-950">Vendre ne semble pas indispensable</h2>
+                  <h2 class="text-base font-extrabold text-amber-950">Vendre ne change pas radicalement votre reste à vivre</h2>
                   <p class="text-sm text-amber-900 mt-1 leading-relaxed">
-                    L'écart financier entre <strong>${bestAlt.scenario.name}</strong> et <strong>Rester dans la maison</strong> est trop faible
-                    (<strong>${fmtEuro(diffNetWorth, true)}</strong> de patrimoine final et <strong>${fmtEuro(diffRetireRAV, true)}/mois</strong> à la retraite)
-                    face aux frais de notaire, aux travaux et à l'énergie d'un déménagement.
+                    Comparé au Statu Quo, <strong>${bestAlt.scenario.name}</strong> donne <strong>${fmtEuro(diffNowRAV, true)}/mois</strong> aujourd'hui
+                    (<strong>${fmtEuro(diffAvgRAV, true)}/mois</strong> en moyenne sur ${state.horizon} ans), avec ${opSummary}.
+                    Fin de maison à payer : <strong>${bestAlt.loanEndLabel}</strong> (vs ${stayRes.loanEndLabel}).
                   </p>
                 </div>
               </div>
@@ -1461,11 +1719,11 @@
               <div class="flex items-start gap-3">
                 <span class="text-2xl shrink-0">🏆</span>
                 <div>
-                  <h2 class="text-base font-extrabold text-emerald-950">Scénario le plus avantageux : ${bestAlt.scenario.name}</h2>
+                  <h2 class="text-base font-extrabold text-emerald-950">Meilleur confort mensuel : ${bestAlt.scenario.name}</h2>
                   <p class="text-sm text-emerald-900 mt-1 leading-relaxed">
-                    Par rapport au Statu Quo, cette option vous apporte <strong>${fmtEuro(diffRetireCash, true)}</strong> de cash supplémentaire à l'entrée en retraite,
-                    <strong>${fmtEuro(diffRetireRAV, true)}/mois</strong> de reste à vivre à la retraite, et un patrimoine net final supérieur de
-                    <strong>${fmtEuro(diffNetWorth, true)}</strong> sur ${state.horizon} ans.
+                    Par rapport au Statu Quo, cette option change votre reste à vivre de <strong>${fmtEuro(diffNowRAV, true)}/mois</strong> dès aujourd'hui
+                    (<strong>${fmtEuro(diffAvgRAV, true)}/mois</strong> en moyenne sur ${state.horizon} ans), avec ${opSummary}.
+                    🔑 Fin de maison à payer : <strong>${bestAlt.loanEndLabel}</strong> (vs ${stayRes.loanEndLabel}).
                   </p>
                 </div>
               </div>
@@ -1487,18 +1745,88 @@
                 const activeRes = lastResults[state.activeScenarioId] || checkedResults[0];
                 if (!activeRes) return;
 
-                // KPIs
-                const cashRetireEl = document.getElementById('kpi-cash-retire');
-                cashRetireEl.textContent = fmtEuro(activeRes.retireCash);
-                cashRetireEl.className = `text-2xl font-extrabold mt-1 ${activeRes.retireCash < 0 ? 'text-rose-600' : 'text-slate-900'}`;
-                document.getElementById('kpi-cash-horizon').textContent = `À ${state.horizon} ans : ${fmtEuro(activeRes.finalCash)}`;
+                // KPI 1 : Reste à vivre mensuel
+                const ravNowEl = document.getElementById('kpi-rav-now');
+                ravNowEl.textContent = `${fmtEuro(activeRes.ravNow)} / mois`;
+                ravNowEl.className = `text-2xl font-extrabold mt-1 ${activeRes.ravNow < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
 
-                const ravEl = document.getElementById('kpi-rav-retire');
-                ravEl.textContent = `${fmtEuro(activeRes.avgRetireRAV)} / mois`;
-                ravEl.className = `text-2xl font-extrabold mt-1 ${activeRes.avgRetireRAV < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
-                document.getElementById('kpi-rav-min').textContent = `Année la plus tendue (an ${activeRes.minResteAVivreYear}) : ${fmtEuro(activeRes.minResteAVivre)}/m`;
+                const evoParts = [];
+                if (activeRes.ravAfterChildren !== null) {
+                    evoParts.push(`Après enfants : ${fmtEuro(activeRes.ravAfterChildren)}/m`);
+                }
+                if (activeRes.ravAfterLoan !== null) {
+                    evoParts.push(`Après crédit : ${fmtEuro(activeRes.ravAfterLoan)}/m`);
+                }
+                evoParts.push(`À la baisse revenus : ${fmtEuro(activeRes.ravAtRetire)}/m`);
+                document.getElementById('kpi-rav-evolution').textContent = evoParts.join(' · ');
+                document.getElementById('kpi-rav-min').textContent =
+                    `Année la plus tendue (an ${activeRes.minResteAVivreYear}, ${CURRENT_YEAR + activeRes.minResteAVivreYear}) : ${fmtEuro(activeRes.minResteAVivre)}/m`;
 
-                document.getElementById('kpi-networth').textContent = fmtEuro(activeRes.finalNetWorth);
+                // KPI 2 : Bilan vente / rachat
+                const opLabelEl = document.getElementById('kpi-op-label');
+                const opMainEl = document.getElementById('kpi-op-main');
+                const opSubEl = document.getElementById('kpi-op-sub');
+                const opNetGainEl = document.getElementById('kpi-op-netgain');
+
+                if (activeRes.scenario.id === 'stay') {
+                    opLabelEl.textContent = '💰 Bilan immobilier (Statu Quo)';
+                    opMainEl.textContent = 'Pas de vente';
+                    opMainEl.className = 'text-2xl font-extrabold text-slate-900 mt-1';
+                    opSubEl.textContent = state.currentWorks > 0
+                        ? `Zéro frais de notaire · Travaux prévus an 5 : ${fmtEuro(state.currentWorks)}`
+                        : 'Zéro frais de notaire ni de déménagement.';
+                    opNetGainEl.textContent = `Apport net estimé aujourd'hui : ${fmtEuro(state.houseValue - state.currentCRD)}`;
+                    opNetGainEl.className = 'text-[11px] font-semibold text-slate-500 leading-snug';
+                } else if (activeRes.scenario.id === 'sell_rent') {
+                    opLabelEl.textContent = '💰 Cash net libéré (Location)';
+                    opMainEl.textContent = fmtEuro(activeRes.cashLibere);
+                    opMainEl.className = 'text-2xl font-extrabold text-emerald-700 mt-1';
+                    opSubEl.textContent = `Vente nette (prix − CRD) sans frais de rachat ni nouveau crédit.`;
+                    opNetGainEl.textContent = `Gain net réel : ${fmtEuro(activeRes.gainNetReel)}`;
+                    opNetGainEl.className = 'text-[11px] font-semibold text-emerald-700 leading-snug';
+                } else if (!activeRes.saleExecuted) {
+                    opLabelEl.textContent = '💰 Bilan vente différée';
+                    opMainEl.textContent = `En fin d'an ${state.deferredYear}`;
+                    opMainEl.className = 'text-2xl font-extrabold text-blue-700 mt-1';
+                    opSubEl.textContent = `Hors horizon (${state.horizon} ans) : augmentez l'horizon pour voir l'opération.`;
+                    opNetGainEl.textContent = '';
+                } else if (activeRes.newLoanPrincipal <= 0) {
+                    opLabelEl.textContent = activeRes.scenario.id === 'deferred'
+                        ? `💰 Cash net libéré (fin an ${state.deferredYear})`
+                        : '💰 Cash net libéré immédiatement';
+                    opMainEl.textContent = fmtEuro(activeRes.cashLibere);
+                    opMainEl.className = 'text-2xl font-extrabold text-emerald-700 mt-1';
+                    opSubEl.textContent = `0 crédit · Frais notaire + travaux : ${fmtEuro(activeRes.notaryFees + activeRes.worksAtSale)}`;
+                    opNetGainEl.textContent = `Gain net réel (après frais) : ${fmtEuro(activeRes.gainNetReel)}`;
+                    opNetGainEl.className = 'text-[11px] font-semibold text-emerald-700 leading-snug';
+                } else {
+                    opLabelEl.textContent = activeRes.scenario.id === 'deferred'
+                        ? `💰 Montant ré-emprunté (fin an ${state.deferredYear})`
+                        : '💰 Montant ré-emprunté';
+                    opMainEl.textContent = fmtEuro(activeRes.newLoanPrincipal);
+                    opMainEl.className = 'text-2xl font-extrabold text-amber-700 mt-1';
+                    const keepTxt = activeRes.cashLibere > 0 ? ` · Poche cash : ${fmtEuro(activeRes.cashLibere)}` : '';
+                    opSubEl.textContent = `Mensualité : ${fmtEuro(activeRes.newLoanMonthly)}/m · Coût crédit (intérêts + ass.) : ${fmtEuro(activeRes.newLoanTotalCost)}${keepTxt}`;
+                    opNetGainEl.textContent = `Gain net réel (après frais & coût crédit) : ${fmtEuro(activeRes.gainNetReel)}`;
+                    opNetGainEl.className = `text-[11px] font-semibold leading-snug ${activeRes.gainNetReel < 0 ? 'text-rose-600' : 'text-slate-700'}`;
+                }
+
+                // KPI 3 : Fin de maison à payer
+                const loanMainEl = document.getElementById('kpi-loan-end-main');
+                const loanSubEl = document.getElementById('kpi-loan-end-sub');
+                loanMainEl.textContent = activeRes.loanEndLabel;
+                if (activeRes.scenario.id === 'sell_rent') {
+                    loanMainEl.className = 'text-xl sm:text-2xl font-extrabold text-purple-700 mt-1 leading-tight';
+                    loanSubEl.textContent = `Loyer actuel : ${fmtEuro(activeRes.scenario.rent)}/mois (${state.rentInflationRate > 0 ? `+${state.rentInflationRate}%/an` : 'euros constants'}).`;
+                } else if (activeRes.loanEndYear === 0) {
+                    loanMainEl.className = 'text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1 leading-tight';
+                    loanSubEl.textContent = activeRes.freedLoanMonthly > 0
+                        ? `Mensualité supprimée dès aujourd'hui : +${fmtEuro(activeRes.freedLoanMonthly)}/mois.`
+                        : 'Aucune mensualité de crédit à payer.';
+                } else {
+                    loanMainEl.className = 'text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 leading-tight';
+                    loanSubEl.textContent = `Mensualité libérée à cette date : ${fmtEuro(activeRes.freedLoanMonthly)}/mois.`;
+                }
 
                 const deficitBadge = document.getElementById('kpi-deficit-badge');
                 if (activeRes.hasDeficit || activeRes.minResteAVivre < 0) {
@@ -1512,9 +1840,9 @@
             }
 
             function renderLifestyleProjection(res) {
-                const cashRetire = Math.max(0, res.retireCash);
-                const monthlyRente = (cashRetire * (state.savingsRate / 100)) / 12;
-                const totalMonthlyFreedom = Math.max(0, res.avgRetireRAV + monthlyRente);
+                const cashBase = Math.max(0, res.cashLibere || 0);
+                const monthlyRente = (cashBase * (state.savingsRate / 100)) / 12;
+                const totalMonthlyFreedom = Math.max(0, res.ravNow + monthlyRente);
 
                 // 1. Grands voyages
                 const tripCost = Math.max(500, state.tripCost || 4000);
@@ -1522,24 +1850,24 @@
                 document.getElementById('life-trips-main').textContent =
                     tripsPerYear >= 0.5 ? `~${tripsPerYear.toFixed(1).replace('.', ',')} voyages / an` : 'Budget serré';
                 document.getElementById('life-trips-sub').textContent =
-                    `Avec votre excédent mensuel (${fmtEuro(Math.max(0, res.avgRetireRAV))}/m) + la rente de votre épargne (${fmtEuro(monthlyRente)}/m), sans entamer le capital.`;
+                    `Sur la base de votre reste à vivre actuel (${fmtEuro(Math.max(0, res.ravNow))}/m) + le rendement du cash libéré (${fmtEuro(monthlyRente)}/m).`;
 
                 // 2. Rente & Investissement
                 document.getElementById('life-rate-badge').textContent = `à ${state.savingsRate}%/an`;
                 document.getElementById('life-rente-main').textContent = `+${fmtEuro(monthlyRente)} / mois`;
-                document.getElementById('life-rente-sub').textContent =
-                    `Rente mensuelle générée par vos ${fmtEuro(cashRetire)} disponibles à la retraite, tout en conservant 100 % du capital intact.`;
+                document.getElementById('life-rente-sub').textContent = cashBase > 0
+                    ? `Complément mensuel généré par vos ${fmtEuro(cashBase)} de cash net libéré, capital intact.`
+                    : `Aucun cash libéré immédiatement sur ce scénario (0 € placé au départ).`;
 
                 // 3. Projet maison au soleil
                 const sunCost = Math.max(50000, state.sunHouseCost || 250000);
-                const pctCash = Math.min(100, Math.round((cashRetire / sunCost) * 100));
-                document.getElementById('life-sun-main').textContent = `${pctCash} % financé comptant`;
+                const pctCash = Math.min(100, Math.round((cashBase / sunCost) * 100));
+                document.getElementById('life-sun-main').textContent = `${pctCash} % financé par le cash libéré`;
                 document.getElementById('life-sun-bar').style.width = `${pctCash}%`;
-                const remainingBudget = res.avgRetireRAV;
                 document.getElementById('life-sun-sub').textContent =
                     pctCash >= 100
-                        ? `Votre cash à la retraite suffit à acheter comptant, avec encore ${fmtEuro(cashRetire - sunCost)} de réserve et ${fmtEuro(remainingBudget)}/m de reste à vivre.`
-                        : `Votre cash couvre ${fmtEuro(cashRetire)} sur ${fmtEuro(sunCost)} (reste ${fmtEuro(sunCost - cashRetire)} à compléter ou via la revente du bien principal).`;
+                        ? `Le cash libéré suffit à financer ce bien comptant, avec ${fmtEuro(cashBase - sunCost)} de réserve restante.`
+                        : `Le cash libéré couvre ${fmtEuro(cashBase)} sur ${fmtEuro(sunCost)} (reste ${fmtEuro(sunCost - cashBase)} à financer autrement).`;
             }
 
             // Plugin Chart.js pour tracer les lignes verticales des jalons
@@ -1547,13 +1875,37 @@
                 id: 'milestoneLines',
                 afterDraw(chart) {
                     const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
-                    const milestones = [
-                        { year: state.child1Year, label: 'Enf. 1', color: '#94a3b8' },
-                        { year: state.child2Year, label: 'Enf. 2', color: '#94a3b8' },
-                        { year: state.retireYear, label: 'Retraite', color: '#059669' },
-                    ];
+                    const milestones = [];
+                    if (state.child1Year > 0 && state.child1Cost > 0) {
+                        milestones.push({ year: state.child1Year, label: 'Enf. 1', color: '#94a3b8' });
+                    }
+                    if (state.child2Year > 0 && state.child2Cost > 0) {
+                        milestones.push({ year: state.child2Year, label: 'Enf. 2', color: '#94a3b8' });
+                    }
+                    milestones.push({ year: state.retireYear, label: '🌴 Retraite', color: '#059669' });
+
                     if (state.scenarios.deferred.checked) {
                         milestones.push({ year: state.deferredYear, label: 'Vente diff.', color: '#2563eb' });
+                    }
+
+                    // 🔑 Fin maison à payer — Statu Quo
+                    if (state.scenarios.stay.checked && state.currentCRD > 0 && state.currentLoanYears > 0) {
+                        milestones.push({
+                            year: state.currentLoanYears,
+                            label: '🔑 Fin Statu Quo',
+                            color: '#475569',
+                        });
+                    }
+
+                    // 🔑 Fin maison à payer — scénario sélectionné (si différente du Statu Quo)
+                    const activeRes = lastResults[state.activeScenarioId];
+                    if (activeRes && activeRes.loanEndYear !== null && activeRes.loanEndYear > 0 &&
+                        !(state.scenarios.stay.checked && activeRes.loanEndYear === state.currentLoanYears)) {
+                        milestones.push({
+                            year: activeRes.loanEndYear,
+                            label: '🔑 Fin maison à payer',
+                            color: activeRes.scenario.color,
+                        });
                     }
 
                     ctx.save();
@@ -1563,7 +1915,7 @@
                         ctx.beginPath();
                         ctx.setLineDash([4, 4]);
                         ctx.strokeStyle = m.color;
-                        ctx.lineWidth = 1.2;
+                        ctx.lineWidth = 1.4;
                         ctx.moveTo(xPos, top);
                         ctx.lineTo(xPos, bottom);
                         ctx.stroke();
@@ -1572,7 +1924,7 @@
                         ctx.fillStyle = m.color;
                         ctx.font = '600 10px Inter, sans-serif';
                         ctx.textAlign = 'center';
-                        const yOffset = top + 10 + (idx % 2) * 12;
+                        const yOffset = top + 11 + (idx % 3) * 12;
                         ctx.fillText(m.label, xPos, yOffset);
                     });
                     ctx.restore();
@@ -1658,49 +2010,56 @@
                     const pros = [];
                     const cons = [];
 
+                    let opCellHtml = '—';
                     if (r.scenario.id === 'stay') {
+                        opCellHtml = '<span class="text-slate-400">Pas de vente</span>';
                         pros.push('Zéro frais de notaire ni déménagement');
                         pros.push('Confort de la maison familiale');
-                        if (state.currentWorks > 0) cons.push(`Gros travaux à financer (${fmtEuro(state.currentWorks)})`);
-                        if (state.currentCharges > 350) cons.push(`Charges mensuelles élevées (${state.currentCharges} €/m)`);
+                        if (state.currentWorks > 0) cons.push(`Gros travaux an 5 (${fmtEuro(state.currentWorks)})`);
+                        if (state.currentCharges > 350) cons.push(`Charges élevées (${state.currentCharges} €/m)`);
+                    } else if (r.scenario.id === 'sell_rent') {
+                        opCellHtml = `<span class="text-emerald-700 font-semibold">${fmtEuro(r.cashLibere)} libérés</span>`;
+                        pros.push('Flexibilité totale & zéro travaux');
+                        cons.push('Loyer à vie sans bien détenu');
+                    } else if (!r.saleExecuted) {
+                        opCellHtml = `<span class="text-slate-400">Vente an ${state.deferredYear}</span>`;
+                    } else if (r.newLoanPrincipal <= 0) {
+                        opCellHtml = `<div class="text-emerald-700 font-semibold">${fmtEuro(r.cashLibere)} libérés</div><div class="text-[10px] text-emerald-600">0 crédit · gain réel ${fmtEuro(r.gainNetReel)}</div>`;
+                        pros.push(`0 crédit, ${fmtEuro(r.cashLibere)} de cash libéré`);
                     } else {
-                        if (r.cashFreedAtSale > 20000) pros.push(`Libère ${fmtEuro(r.cashFreedAtSale)} de cash net`);
-                        if (r.avgRetireRAV > (lastResults['stay']?.avgRetireRAV || 0) + 150) {
-                            pros.push('Améliore nettement le budget retraite');
-                        }
-                        if (r.scenario.id === 'sell_rent') {
-                            pros.push('Flexibilité totale & zéro travaux');
-                            cons.push('Loyer à vie sans bien immobilier détenu');
-                        } else {
-                            if (r.sunkCosts > 15000) cons.push(`Frais perdus notaire/travaux (${fmtEuro(r.sunkCosts)})`);
-                        }
-                        if (r.newLoanPrincipal > 0) {
-                            cons.push(`Nouveau crédit de ${fmtEuro(r.newLoanPrincipal)} à ${state.loanRate}%`);
-                        }
+                        opCellHtml = `<div class="text-amber-700 font-semibold">Ré-emprunt ${fmtEuro(r.newLoanPrincipal)}</div><div class="text-[10px] text-slate-500">Intérêts+ass. ${fmtEuro(r.newLoanTotalCost)} · gain réel ${fmtEuro(r.gainNetReel)}</div>`;
+                        cons.push(`Nouveau crédit de ${fmtEuro(r.newLoanPrincipal)} (${fmtEuro(r.newLoanMonthly)}/m)`);
                     }
 
+                    if (r.scenario.id !== 'stay' && r.scenario.id !== 'sell_rent' && r.coutPerduTotal > 15000) {
+                        cons.push(`Coût perdu : ${fmtEuro(r.coutPerduTotal)}`);
+                    }
+                    if (lastResults['stay'] && r.scenario.id !== 'stay' && r.avgRAV > lastResults['stay'].avgRAV + 100) {
+                        pros.push(`+${fmtEuro(r.avgRAV - lastResults['stay'].avgRAV)}/m en moyenne`);
+                    }
                     if (r.hasDeficit || r.minResteAVivre < 0) {
                         cons.push(`Trésorerie tendue (an ${r.minResteAVivreYear} : ${fmtEuro(r.minResteAVivre)}/m)`);
                     } else if (pros.length < 2) {
-                        pros.push('Trésorerie toujours positive sur la période');
+                        pros.push('Budget toujours positif sur la période');
                     }
 
                     const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50/70 transition';
+                    tr.className = 'hover:bg-slate-50/70 transition align-top';
                     tr.innerHTML = `
             <td class="py-3 pr-3 font-bold text-slate-900 whitespace-nowrap">
               <span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${r.scenario.color}"></span>
               ${r.scenario.name}
             </td>
-            <td class="py-3 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEuro(r.sunkCosts)}</td>
-            <td class="py-3 px-2 text-right font-semibold whitespace-nowrap ${r.retireCash < 0 ? 'text-rose-600' : 'text-slate-900'}">${fmtEuro(r.retireCash)}</td>
-            <td class="py-3 px-2 text-right font-semibold whitespace-nowrap ${r.avgRetireRAV < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtEuro(r.avgRetireRAV)}/m</td>
-            <td class="py-3 px-2 text-right font-extrabold text-slate-900 whitespace-nowrap">${fmtEuro(r.finalNetWorth)}</td>
-            <td class="py-3 px-3 text-xs text-emerald-800">
-              ${pros.map((p) => `<div>✓ ${p}</div>`).join('')}
+            <td class="py-3 px-2 text-right whitespace-nowrap text-xs">${opCellHtml}</td>
+            <td class="py-3 px-2 text-right text-slate-700 font-medium whitespace-nowrap">${fmtEuro(r.coutPerduTotal)}</td>
+            <td class="py-3 px-2 text-xs font-semibold text-slate-800 whitespace-nowrap">${r.loanEndLabel}</td>
+            <td class="py-3 px-2 text-right font-semibold whitespace-nowrap ${r.avgRetireRAV < 0 ? 'text-rose-600' : 'text-emerald-700'}">
+              ${fmtEuro(r.ravNow)}/m → ${fmtEuro(r.ravAtRetire)}/m
             </td>
-            <td class="py-3 pl-3 text-xs text-amber-800">
-              ${cons.length ? cons.map((c) => `<div>• ${c}</div>`).join('') : '<span class="text-slate-400">RAS</span>'}
+            <td class="py-3 px-2 text-right font-bold text-slate-600 whitespace-nowrap">${fmtEuro(r.finalNetWorth)}</td>
+            <td class="py-3 pl-3 text-xs space-y-0.5 min-w-[210px]">
+              ${pros.map((p) => `<div class="text-emerald-800">✓ ${p}</div>`).join('')}
+              ${cons.map((c) => `<div class="text-amber-800">• ${c}</div>`).join('')}
             </td>
           `;
                     tbody.appendChild(tr);
@@ -1712,8 +2071,13 @@
                 tbody.innerHTML = '';
 
                 res.rows.forEach((row) => {
+                    const isLoanEnd = row.events.some((e) => e.includes('Fin maison à payer') || e.includes('Payée immédiatement'));
+                    const isRetire = row.year === state.retireYear;
+                    const rowClass = isLoanEnd
+                        ? 'bg-sky-50/70 font-medium'
+                        : (isRetire ? 'bg-emerald-50/40 font-medium' : 'hover:bg-slate-50');
                     const tr = document.createElement('tr');
-                    tr.className = row.year === state.retireYear ? 'bg-emerald-50/50 font-medium' : 'hover:bg-slate-50';
+                    tr.className = rowClass;
                     tr.innerHTML = `
             <td class="py-2 pr-2 font-semibold text-slate-800 whitespace-nowrap">An ${row.year} (${row.calYear})</td>
             <td class="py-2 px-2 text-slate-600">${row.events.join(', ') || '—'}</td>
@@ -1731,6 +2095,7 @@
 
             // ==================== ORCHESTRATION ====================
             function recalculateAll(rebuildCards = true) {
+                updateLoanCoherenceWarning();
                 lastResults = {};
                 Object.values(state.scenarios).forEach((sc) => {
                     lastResults[sc.id] = simulateScenario(sc);
@@ -1750,6 +2115,7 @@
                     'incomeNow', 'incomeRetire', 'livingCosts', 'child1Cost', 'child2Cost',
                     'horizon', 'child1Year', 'child2Year', 'retireYear', 'deferredYear',
                     'loanRate', 'insRate', 'notaryRate', 'savingsRate', 'immoRate',
+                    'savingsSharePct', 'rentInflationRate',
                 ];
                 numericFields.forEach((f) => {
                     const el = document.getElementById('in-' + f);
@@ -1767,6 +2133,8 @@
                 document.getElementById('val-child2Year').textContent = state.child2Year === 0 ? 'Déjà parti' : `dans ${state.child2Year} an${state.child2Year > 1 ? 's' : ''}`;
                 document.getElementById('val-retireYear').textContent = `dans ${state.retireYear} an${state.retireYear > 1 ? 's' : ''}`;
                 document.getElementById('val-deferredYear').textContent = `dans ${state.deferredYear} an${state.deferredYear > 1 ? 's' : ''}`;
+                const spEl = document.getElementById('val-savingsSharePct');
+                if (spEl) spEl.textContent = `${state.savingsSharePct || 0} %`;
             }
 
             // ==================== INITIALISATION DES ÉVÉNEMENTS ====================
@@ -1788,6 +2156,7 @@
                     'incomeNow', 'incomeRetire', 'livingCosts', 'child1Cost', 'child2Cost',
                     'horizon', 'child1Year', 'child2Year', 'retireYear', 'deferredYear',
                     'loanRate', 'insRate', 'notaryRate', 'savingsRate', 'immoRate',
+                    'savingsSharePct', 'rentInflationRate',
                 ];
                 numericFields.forEach((f) => {
                     const el = document.getElementById('in-' + f);
