@@ -141,6 +141,22 @@
         </div>
     </header>
 
+    <!-- BARRE DE NAVIGATION PRINCIPALE (2 ONGLETS) -->
+    <nav class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center gap-2">
+            <button type="button"
+                class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm"
+                data-main-tab="sell_or_stay">
+                🏠 Rester ou Vendre ? (Propriétaire)
+            </button>
+            <button type="button"
+                class="main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                data-main-tab="buy_or_rent">
+                ⚖️ Acheter ou Louer ? (+ ETF)
+            </button>
+        </div>
+    </nav>
+
     <!-- Bandeau d'information valeurs d'exemple -->
     <div id="demo-banner" class="bg-blue-50/80 border-b border-blue-100 text-blue-900 text-xs sm:text-sm">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
@@ -155,8 +171,8 @@
         </div>
     </div>
 
-    <!-- CONTENU PRINCIPAL (2 colonnes desktop, empilé mobile) -->
-    <main
+    <!-- CONTENU PRINCIPAL ONGLET 1 (2 colonnes desktop, empilé mobile) -->
+    <main id="view-sell-or-stay"
         class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
 
         <!-- ==================== COLONNE GAUCHE : PARAMÈTRES ==================== -->
@@ -501,15 +517,42 @@
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
                     </div>
-                    <div class="pt-2 border-t border-slate-100 space-y-1.5">
-                        <div class="flex justify-between text-xs font-semibold text-slate-700">
-                            <span>Part du reste à vivre épargnée (%)</span>
-                            <span id="val-savingsSharePct" class="text-blue-600 font-bold">0 %</span>
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-700">Épargne / ETF mensuelle</span>
                         </div>
-                        <input type="range" id="in-savingsSharePct" min="0" max="100" step="5" class="w-full" />
+                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl gap-1">
+                            <button type="button"
+                                class="t1-savings-mode-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition bg-white text-slate-900 shadow-sm"
+                                data-savings-mode="pct">
+                                % du reste à vivre
+                            </button>
+                            <button type="button"
+                                class="t1-savings-mode-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-savings-mode="fixed">
+                                Montant fixe (€/mois)
+                            </button>
+                        </div>
+                        <div id="t1-savings-pct-wrap" class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold text-slate-700">
+                                <span>Part du reste à vivre épargnée</span>
+                                <span id="val-savingsSharePct" class="text-blue-600 font-bold">0 %</span>
+                            </div>
+                            <input type="range" id="in-savingsSharePct" min="0" max="100" step="5" class="w-full" />
+                        </div>
+                        <div id="t1-savings-fixed-wrap" class="hidden space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="in-savingsFixedMonthly"
+                                    class="text-xs font-semibold text-slate-700">Montant mensuel (€/mois)</label>
+                                <input type="number" id="in-savingsFixedMonthly" min="0" step="50"
+                                    class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            </div>
+                            <input type="range" id="in-savingsFixedMonthlyRange" min="0" max="2500" step="50"
+                                class="w-full" />
+                        </div>
                         <p class="text-[11px] text-slate-500 leading-snug">
-                            0 % = vous profitez de votre reste à vivre au quotidien ; augmentez si vous placez une
-                            partie de l'excédent.
+                            0 = vous profitez de tout votre reste à vivre au quotidien. L'épargne est prélevée sur le
+                            brut (plafonnée si le brut est inférieur).
                         </p>
                     </div>
                     <div>
@@ -601,9 +644,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
                         <div>
-                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">💶 Reste à vivre
-                                mensuel</p>
+                            <p id="kpi-rav-title" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">💶
+                                Reste à vivre mensuel</p>
                             <p id="kpi-rav-now" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+                            <p id="kpi-rav-savings-line"
+                                class="hidden text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-2 py-1 mt-1.5 leading-snug">
+                            </p>
                         </div>
                         <div class="mt-2 space-y-1">
                             <p id="kpi-rav-evolution" class="text-xs text-slate-600 leading-snug">—</p>
@@ -708,19 +754,19 @@
 
             <!-- SECTION D : GRAPHIQUES SUPERPOSÉS INTERACTIFS -->
             <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
                     <h2 class="text-base font-bold text-slate-900">Évolution comparée année par année</h2>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
                             <button type="button"
                                 class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
                                 data-metric="resteAVivre">
-                                📅 Reste à vivre / mois
+                                📅 Reste à vivre libre / mois
                             </button>
                             <button type="button"
                                 class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
                                 data-metric="cash">
-                                💶 Cash disponible
+                                📈 Épargne fructifiée (Cash + Intérêts)
                             </button>
                             <button type="button"
                                 class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
@@ -742,6 +788,13 @@
                             </button>
                         </div>
                     </div>
+                </div>
+                <div id="wrap-show-brut" class="mb-3 flex items-center justify-end">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" id="in-showBrutOnChart"
+                            class="w-3.5 h-3.5 rounded accent-blue-600 cursor-pointer" />
+                        <span>Afficher aussi le brut avant épargne (scénario sélectionné)</span>
+                    </label>
                 </div>
                 <div class="relative w-full h-[320px] sm:h-[360px]">
                     <canvas id="main-chart"></canvas>
@@ -802,8 +855,10 @@
                                     <th class="py-2 px-2 font-semibold text-right">Revenus/m</th>
                                     <th class="py-2 px-2 font-semibold text-right">Logement/m</th>
                                     <th class="py-2 px-2 font-semibold text-right">Enfants/m</th>
-                                    <th class="py-2 px-2 font-semibold text-right">Reste à vivre/m</th>
-                                    <th class="py-2 px-2 font-semibold text-right">Cash cumulé</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Brut/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Épargne/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Reste libre/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Épargne / Cash</th>
                                     <th class="py-2 px-2 font-semibold text-right">Valeur bien</th>
                                     <th class="py-2 pl-2 font-semibold text-right">Patrimoine Net</th>
                                 </tr>
@@ -815,6 +870,502 @@
                 </div>
             </section>
 
+        </div>
+    </main>
+
+    <!-- ==================== CONTENU PRINCIPAL ONGLET 2 : ACHETER OU LOUER (+ ETF) ==================== -->
+    <main id="view-buy-or-rent"
+        class="hidden max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+
+        <!-- COLONNE GAUCHE : PARAMÈTRES ONGLET 2 -->
+        <aside class="lg:col-span-4 space-y-4">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Vos paramètres</h2>
+                <span class="text-xs text-slate-400">Calcul instantané</span>
+            </div>
+
+            <!-- Accordéon 1 : Situation & Budget -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-br-budget">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">💶</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">1. Situation &amp; Budget</h3>
+                            <p class="text-xs text-slate-500">Revenus, dépenses, apport &amp; horizon</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-br-budget" class="accordion-content px-5 pb-5 pt-2 space-y-3.5 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Revenus nets (€/mois)</label>
+                            <input type="number" id="br-income" step="100" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Évol. revenus (%/an)</label>
+                            <input type="number" id="br-incomeGrowthRate" step="0.1" min="0" max="10"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dépenses courantes hors logement
+                            (€/mois)</label>
+                        <input type="number" id="br-livingCosts" step="50" min="0"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <button type="button" id="br-btn-toggle-living-help"
+                            class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800 hover:underline transition">
+                            ℹ️ Que compter ici ? (calculateur rapide)
+                        </button>
+                        <div id="br-living-costs-help"
+                            class="hidden mt-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 space-y-2.5 text-[11px] text-slate-700 leading-snug">
+                            <div class="space-y-1">
+                                <p>
+                                    <strong class="text-emerald-800">✓ À inclure :</strong>
+                                    Alimentation/courses, Transports/auto/essence, Mutuelle/santé, Assurances auto/perso,
+                                    Abonnements/télécoms, Loisirs/vêtements, + impôt sur le revenu <em>uniquement si vos
+                                        revenus saisis sont avant impôt</em>.
+                                </p>
+                                <p>
+                                    <strong class="text-rose-700">✕ Déjà compté ailleurs (ne pas rajouter) :</strong>
+                                    Crédit immobilier ou loyer, taxe foncière, charges copro, entretien courant du bien.
+                                </p>
+                            </div>
+                            <div class="pt-2 border-t border-blue-200/70 space-y-2">
+                                <p class="font-semibold text-slate-800">Calculateur rapide (facultatif) :</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Alimentation / courses (€)</label>
+                                        <input type="number" id="br-calc-food" min="0" step="10" placeholder="0"
+                                            class="br-living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Auto / Transports (€)</label>
+                                        <input type="number" id="br-calc-transport" min="0" step="10" placeholder="0"
+                                            class="br-living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Assurances / Santé (€)</label>
+                                        <input type="number" id="br-calc-health" min="0" step="10" placeholder="0"
+                                            class="br-living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Abonnements / Divers (€)</label>
+                                        <input type="number" id="br-calc-subs" min="0" step="10" placeholder="0"
+                                            class="br-living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900" />
+                                    </div>
+                                    <div class="col-span-2">
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Loisirs / Vacances (€)</label>
+                                        <input type="number" id="br-calc-leisure" min="0" step="10" placeholder="0"
+                                            class="br-living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900" />
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <span class="font-bold text-slate-900">Total : <span id="br-calc-living-total">0 €</span>/m</span>
+                                    <button type="button" id="br-btn-apply-living-total"
+                                        class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 transition">
+                                        Appliquer le total
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Apport / Épargne disponible au
+                            départ (€)</label>
+                        <input type="number" id="br-initialSavings" step="1000" min="0"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                            <span>Horizon de simulation</span>
+                            <span id="br-val-horizon" class="text-blue-600 font-bold">20 ans</span>
+                        </div>
+                        <input type="range" id="br-horizon" min="5" max="35" step="1" class="w-full" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accordéon 2 : Projet Achat Immobilier -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-br-buy">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🏠</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">2. Projet Achat Immobilier</h3>
+                            <p class="text-xs text-slate-500">Prix, notaire, crédit &amp; charges propriétaire</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-br-buy" class="accordion-content px-5 pb-5 pt-2 space-y-3.5 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Prix du bien (€)</label>
+                            <input type="number" id="br-buyPrice" step="5000" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Travaux initiaux (€)</label>
+                            <input type="number" id="br-initialWorks" step="1000" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-slate-700">Frais de notaire (%)</label>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="br-btn-notaire-ancien"
+                                    class="text-[11px] px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 font-medium text-slate-700">Ancien
+                                    7.5%</button>
+                                <button type="button" id="br-btn-notaire-neuf"
+                                    class="text-[11px] px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 font-medium text-slate-700">Neuf
+                                    2.5%</button>
+                            </div>
+                        </div>
+                        <input type="number" id="br-notaryRate" step="0.1" min="0" max="15"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Apport mis dans l'achat
+                            (€)</label>
+                        <input type="number" id="br-downPayment" step="1000" min="0"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <p id="br-surplus-note" class="text-[11px] text-slate-500 mt-1"></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Taux crédit (%)</label>
+                            <input type="number" id="br-loanRate" step="0.1" min="0" max="10"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Assurance (%)</label>
+                            <input type="number" id="br-insRate" step="0.05" min="0" max="3"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Durée (ans)</label>
+                            <input type="number" id="br-loanDuration" step="1" min="1" max="30"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Charges proprio
+                                (€/mois)</label>
+                            <input type="number" id="br-ownerCharges" step="20" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <p class="text-[10px] text-slate-400 mt-0.5">Taxe foncière + copro + entretien.</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Reval. immo (%/an)</label>
+                            <input type="number" id="br-immoRate" step="0.1" min="-5" max="8"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accordéon 3 : Projet Location -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-br-rent">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">🔑</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">3. Projet Location</h3>
+                            <p class="text-xs text-slate-500">Loyer charges comprises &amp; revalorisation</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-br-rent" class="accordion-content px-5 pb-5 pt-2 space-y-3 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Loyer CC (€/mois)</label>
+                            <input type="number" id="br-rent" step="50" min="0"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Reval. loyer (%/an)</label>
+                            <input type="number" id="br-rentGrowthRate" step="0.1" min="0" max="5"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">0 % = euros constants (comme les revenus et charges).</p>
+                </div>
+            </section>
+
+            <!-- Accordéon 4 : Stratégie Épargne & ETF (DCA) -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-br-etf">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">📈</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">4. Stratégie Épargne &amp; ETF
+                                (DCA)</h3>
+                            <p class="text-xs text-slate-500">Rendement, fiscalité &amp; versements mensuels</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-br-etf" class="accordion-content px-5 pb-5 pt-2 space-y-3.5 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rendement ETF (%/an)</label>
+                            <input type="number" id="br-etfRate" step="0.1" min="0" max="15"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fiscalité PV sortie
+                                (%)</label>
+                            <input type="number" id="br-etfTaxRate" step="1" min="0" max="50"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <p class="text-[10px] text-slate-400 mt-0.5">0 % = brut (ex : PEA 17.2%, CTO 30%).</p>
+                        </div>
+                    </div>
+                    <div class="pt-1 border-t border-slate-100 space-y-2">
+                        <span class="block text-xs font-semibold text-slate-700">Versement mensuel direct sur ETF</span>
+                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl gap-1">
+                            <button type="button"
+                                class="br-etf-mode-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition bg-white text-slate-900 shadow-sm"
+                                data-br-etf-mode="fixed">
+                                Montant fixe (€/mois)
+                            </button>
+                            <button type="button"
+                                class="br-etf-mode-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-br-etf-mode="pct">
+                                % du reste à vivre
+                            </button>
+                        </div>
+                        <div id="br-etf-fixed-wrap" class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="br-etfFixedMonthly" class="text-xs font-semibold text-slate-700">DCA mensuel
+                                    (€/mois)</label>
+                                <input type="number" id="br-etfFixedMonthly" min="0" step="50"
+                                    class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            </div>
+                            <input type="range" id="br-etfFixedMonthlyRange" min="0" max="2500" step="50"
+                                class="w-full" />
+                        </div>
+                        <div id="br-etf-pct-wrap" class="hidden space-y-1">
+                            <div class="flex justify-between text-xs font-semibold text-slate-700">
+                                <span>Part du reste à vivre versée</span>
+                                <span id="br-val-etfPctMonthly" class="text-blue-600 font-bold">20 %</span>
+                            </div>
+                            <input type="range" id="br-etfPctMonthly" min="0" max="100" step="5" class="w-full" />
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-700 leading-snug">
+                            <input type="checkbox" id="br-investRentDiff"
+                                class="mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+                            <span>En Location, investir aussi automatiquement la différence mensuelle si la location
+                                coûte moins cher que l'achat</span>
+                        </label>
+                        <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-700 leading-snug">
+                            <input type="checkbox" id="br-investInitialInRent"
+                                class="mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+                            <span>En Location, placer 100 % de l'apport de départ sur l'ETF dès l'An 0</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Historique partagé des simulations (localStorage) -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition"
+                    data-target="acc-br-historique">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg shrink-0">🕒</span>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span class="truncate">Historique des simulations</span>
+                                <span id="br-history-count-badge"
+                                    class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">0</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">Partagé avec l'onglet 1 (localStorage)</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform rotate-180 shrink-0" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-br-historique" class="accordion-content px-5 pb-5 pt-2 space-y-3 border-t border-slate-100">
+                    <div class="space-y-2">
+                        <input type="text" id="br-history-name-input" maxlength="80"
+                            placeholder="Ex : T2 Lyon vs ETF 6.5% (optionnel)"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <button type="button" id="br-btn-save-history"
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">
+                            Enregistrer cette simulation
+                        </button>
+                    </div>
+                    <div id="br-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- COLONNE DROITE : RÉSULTATS ONGLET 2 -->
+        <div class="lg:col-span-8 space-y-6">
+            <!-- Bandeau Verdict -->
+            <div id="br-verdict-banner" class="rounded-2xl border p-5 shadow-sm transition-all"></div>
+
+            <!-- 4 Cartes KPI côte à côte -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">💶 Reste à vivre libre /
+                        mois</p>
+                    <p id="br-kpi-rav-main" class="text-lg font-extrabold text-slate-900 mt-1 leading-snug">—</p>
+                    <p id="br-kpi-rav-sub" class="text-[11px] text-slate-600 mt-2 leading-snug">—</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">📈 Épargne ETF
+                        fructifiée</p>
+                    <p id="br-kpi-etf-main" class="text-lg font-extrabold text-emerald-700 mt-1 leading-snug">—</p>
+                    <p id="br-kpi-etf-sub" class="text-[11px] text-slate-600 mt-2 leading-snug">—</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">🔑 Fin de maison à
+                        payer</p>
+                    <p id="br-kpi-loan-main" class="text-lg font-extrabold text-slate-900 mt-1 leading-snug">—</p>
+                    <p id="br-kpi-loan-sub" class="text-[11px] text-slate-600 mt-2 leading-snug">—</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">🏛️ Patrimoine Net
+                        (horizon)</p>
+                    <p id="br-kpi-nw-main" class="text-lg font-extrabold text-blue-700 mt-1 leading-snug">—</p>
+                    <p id="br-kpi-nw-sub" class="text-[11px] text-slate-600 mt-2 leading-snug">—</p>
+                </div>
+            </section>
+
+            <!-- Graphiques comparatifs Onglet 2 -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Comparaison Acheter vs Louer + ETF</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+                            <button type="button"
+                                class="br-chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+                                data-br-metric="resteAVivre">
+                                📅 Reste à vivre libre / mois
+                            </button>
+                            <button type="button"
+                                class="br-chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-br-metric="etfCapital">
+                                📈 Épargne ETF fructifiée
+                            </button>
+                            <button type="button"
+                                class="br-chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-br-metric="netWorth">
+                                🏛️ Patrimoine Net global
+                            </button>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1" role="group"
+                            aria-label="Échelle verticale">
+                            <button type="button"
+                                class="br-scale-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+                                data-br-scale="fixed">
+                                🔒 Échelle fixe
+                            </button>
+                            <button type="button"
+                                class="br-scale-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-br-scale="auto">
+                                🔎 Zoom auto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative w-full h-[320px] sm:h-[360px]">
+                    <canvas id="br-chart"></canvas>
+                </div>
+            </section>
+
+            <!-- Tableau synthétique Avantages & Vigilances -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Synthèse : Avantages &amp; Vigilances</h2>
+                    <p class="text-xs text-slate-500">Comparatif direct entre l'achat immobilier et la location avec
+                        investissement ETF.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                                <th class="py-2.5 pr-3 font-semibold">Stratégie</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Logement/m (départ)</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">ETF/m (départ)</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Reste libre/m</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Capital ETF final</th>
+                                <th class="py-2.5 px-2 font-semibold text-right">Patrimoine Net</th>
+                                <th class="py-2.5 pl-3 font-semibold">Points forts &amp; Vigilances</th>
+                            </tr>
+                        </thead>
+                        <tbody id="br-comparison-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tableau année par année (repliable) -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <button type="button"
+                    class="accordion-toggle w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition"
+                    data-target="acc-br-annual-table">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Détail année par année (Acheter vs Louer + ETF)
+                        </h2>
+                        <p class="text-xs text-slate-500">Cliquez pour afficher le tableau complet (exportable en CSV en
+                            haut de page).</p>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor"
+                        stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="acc-br-annual-table" class="accordion-content hidden border-t border-slate-100 p-5">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                                    <th class="py-2 pr-2 font-semibold">Année</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Revenus/m</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Logement/m (A / L)</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Brut/m (A / L)</th>
+                                    <th class="py-2 px-2 font-semibold text-right">ETF/m (A / L)</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Libre/m (A / L)</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Capital ETF (A / L)</th>
+                                    <th class="py-2 px-2 font-semibold text-right">Immo Net (A)</th>
+                                    <th class="py-2 pl-2 font-semibold text-right">Patrimoine Net (A / L)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="br-annual-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -858,14 +1409,49 @@
                 retireYear: 8,
                 deferredYear: 8,
 
+                // Navigation principale
+                activeMainTab: 'sell_or_stay',
+
                 // Bloc 4 : Taux & Hypothèses
                 loanRate: 3.4,
                 insRate: 0.45,
                 notaryRate: 7.5,
                 savingsRate: 3.5,
                 immoRate: 1.0,
+                savingsMode: 'pct',
                 savingsSharePct: 0,
+                savingsFixedMonthly: 0,
+                showBrutOnChart: false,
                 rentInflationRate: 0,
+
+                // Onglet 2 : Acheter ou Louer ? (+ ETF)
+                buyRent: {
+                    income: 4200,
+                    incomeGrowthRate: 0,
+                    livingCosts: 1500,
+                    initialSavings: 35000,
+                    horizon: 20,
+                    buyPrice: 280000,
+                    notaryRate: 7.5,
+                    initialWorks: 10000,
+                    downPayment: 35000,
+                    loanRate: 3.4,
+                    insRate: 0.35,
+                    loanDuration: 20,
+                    ownerCharges: 320,
+                    immoRate: 1.0,
+                    rent: 1100,
+                    rentGrowthRate: 0,
+                    etfRate: 6.5,
+                    etfTaxRate: 0,
+                    etfSavingsMode: 'fixed',
+                    etfFixedMonthly: 300,
+                    etfPctMonthly: 20,
+                    investRentDiff: true,
+                    investInitialInRent: true,
+                    activeChartMetric: 'resteAVivre',
+                    chartScaleMode: 'fixed',
+                },
 
                 // Coûts de référence projection quotidienne
                 tripCost: 4000,
@@ -943,7 +1529,9 @@
 
             let state = loadState();
             let mainChart = null;
+            let brChart = null;
             let lastResults = {};
+            let lastBrResult = null;
 
             // ==================== UTILITAIRES ====================
             function deepClone(obj) {
@@ -974,6 +1562,14 @@
                     merged.rentInflationRate = 0;
                     merged.schemaVersion = 2;
                 }
+                merged.activeMainTab = (parsed && (parsed.activeMainTab === 'buy_or_rent' || parsed.activeMainTab === 'sell_or_stay'))
+                    ? parsed.activeMainTab
+                    : 'sell_or_stay';
+                merged.savingsMode = (parsed && (parsed.savingsMode === 'fixed' || parsed.savingsMode === 'pct'))
+                    ? parsed.savingsMode
+                    : 'pct';
+                merged.savingsFixedMonthly = Math.max(0, Number(parsed && parsed.savingsFixedMonthly) || 0);
+                merged.showBrutOnChart = Boolean(parsed && parsed.showBrutOnChart);
                 merged.chartScaleMode = (parsed && (parsed.chartScaleMode === 'auto' || parsed.chartScaleMode === 'fixed'))
                     ? parsed.chartScaleMode
                     : 'fixed';
@@ -986,6 +1582,18 @@
                         loanYears: Math.max(0, Number(r && r.loanYears) || 0),
                     }))
                     : [];
+                merged.buyRent = Object.assign(deepClone(DEFAULT_STATE.buyRent), (parsed && parsed.buyRent) || {});
+                merged.buyRent.etfSavingsMode = (merged.buyRent.etfSavingsMode === 'pct' || merged.buyRent.etfSavingsMode === 'fixed')
+                    ? merged.buyRent.etfSavingsMode
+                    : 'fixed';
+                merged.buyRent.activeChartMetric = ['resteAVivre', 'etfCapital', 'netWorth'].includes(merged.buyRent.activeChartMetric)
+                    ? merged.buyRent.activeChartMetric
+                    : 'resteAVivre';
+                merged.buyRent.chartScaleMode = (merged.buyRent.chartScaleMode === 'auto' || merged.buyRent.chartScaleMode === 'fixed')
+                    ? merged.buyRent.chartScaleMode
+                    : 'fixed';
+                merged.buyRent.investRentDiff = merged.buyRent.investRentDiff !== false;
+                merged.buyRent.investInitialInRent = merged.buyRent.investInitialInRent !== false;
                 return merged;
             }
 
@@ -1060,86 +1668,102 @@
                 return `🏆 ${bestAlt.scenario.shortName} (${fmtEuro(diffAvgRAV, true)}/m moy. · ${creditTag})`;
             }
 
+            function getBuyRentQuickVerdict() {
+                if (!lastBrResult) return 'Acheter vs Louer + ETF';
+                const diffNW = lastBrResult.finalBuyNetWorth - lastBrResult.finalRentNetWorth;
+                const beTxt = lastBrResult.breakevenYear !== null
+                    ? `Bascule an ${lastBrResult.breakevenYear}`
+                    : 'Loc. devant';
+                return diffNW >= 0
+                    ? `🏠 Achat ${fmtEuro(diffNW, true)} · ${beTxt}`
+                    : `🔑 Loc+ETF ${fmtEuro(-diffNW, true)} · ${beTxt}`;
+            }
+
             function renderHistoryList() {
-                const listEl = document.getElementById('history-list');
-                const badgeEl = document.getElementById('history-count-badge');
-                if (!listEl || !badgeEl) return;
-
+                const targets = [
+                    { listEl: document.getElementById('history-list'), badgeEl: document.getElementById('history-count-badge') },
+                    { listEl: document.getElementById('br-history-list'), badgeEl: document.getElementById('br-history-count-badge') },
+                ];
                 const history = loadHistory();
-                badgeEl.textContent = String(history.length);
-                listEl.innerHTML = '';
 
-                if (history.length === 0) {
-                    const empty = document.createElement('p');
-                    empty.className = 'text-xs text-slate-400 italic text-center py-2';
-                    empty.textContent = 'Aucune simulation enregistrée.';
-                    listEl.appendChild(empty);
-                    return;
-                }
+                targets.forEach(({ listEl, badgeEl }) => {
+                    if (!listEl || !badgeEl) return;
+                    badgeEl.textContent = String(history.length);
+                    listEl.innerHTML = '';
 
-                history.forEach((item) => {
-                    const card = document.createElement('div');
-                    card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-1.5';
+                    if (history.length === 0) {
+                        const empty = document.createElement('p');
+                        empty.className = 'text-xs text-slate-400 italic text-center py-2';
+                        empty.textContent = 'Aucune simulation enregistrée.';
+                        listEl.appendChild(empty);
+                        return;
+                    }
 
-                    const topRow = document.createElement('div');
-                    topRow.className = 'flex items-baseline justify-between gap-2';
+                    history.forEach((item) => {
+                        const card = document.createElement('div');
+                        card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-1.5';
 
-                    const titleEl = document.createElement('p');
-                    titleEl.className = 'text-xs font-bold text-slate-900 truncate';
-                    titleEl.textContent = item.name || 'Simulation sans nom';
+                        const topRow = document.createElement('div');
+                        topRow.className = 'flex items-baseline justify-between gap-2';
 
-                    const dateEl = document.createElement('span');
-                    dateEl.className = 'text-[10px] text-slate-400 shrink-0';
-                    dateEl.textContent = item.dateLabel || '';
+                        const titleEl = document.createElement('p');
+                        titleEl.className = 'text-xs font-bold text-slate-900 truncate';
+                        const tag = item.sourceTab === 'buy_or_rent' ? '[Acheter/Louer] ' : (item.sourceTab === 'sell_or_stay' ? '[Rester/Vendre] ' : '');
+                        titleEl.textContent = tag + (item.name || 'Simulation sans nom');
 
-                    topRow.appendChild(titleEl);
-                    topRow.appendChild(dateEl);
+                        const dateEl = document.createElement('span');
+                        dateEl.className = 'text-[10px] text-slate-400 shrink-0';
+                        dateEl.textContent = item.dateLabel || '';
 
-                    const verdictEl = document.createElement('p');
-                    verdictEl.className = 'text-[11px] text-slate-600 leading-snug';
-                    verdictEl.textContent = item.verdict || '';
+                        topRow.appendChild(titleEl);
+                        topRow.appendChild(dateEl);
 
-                    const actionsRow = document.createElement('div');
-                    actionsRow.className = 'flex items-center gap-1.5 pt-1';
+                        const verdictEl = document.createElement('p');
+                        verdictEl.className = 'text-[11px] text-slate-600 leading-snug';
+                        verdictEl.textContent = item.verdict || '';
 
-                    const loadBtn = document.createElement('button');
-                    loadBtn.type = 'button';
-                    loadBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition';
-                    loadBtn.textContent = 'Charger';
-                    loadBtn.addEventListener('click', () => {
-                        state = mergeStateWithDefaults(item.state);
-                        saveState();
-                        syncInputsFromState();
-                        syncChartTabUI();
-                        syncScaleModeUI();
-                        renderRentalsUI();
-                        recalculateAll(true);
-                        showToast(`Simulation « ${item.name} » chargée !`, 'success');
+                        const actionsRow = document.createElement('div');
+                        actionsRow.className = 'flex items-center gap-1.5 pt-1';
+
+                        const loadBtn = document.createElement('button');
+                        loadBtn.type = 'button';
+                        loadBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition';
+                        loadBtn.textContent = 'Charger';
+                        loadBtn.addEventListener('click', () => {
+                            state = mergeStateWithDefaults(item.state);
+                            if (item.sourceTab === 'buy_or_rent' || item.sourceTab === 'sell_or_stay') {
+                                state.activeMainTab = item.sourceTab;
+                            }
+                            saveState();
+                            syncAllUI();
+                            showToast(`Simulation « ${item.name} » chargée !`, 'success');
+                        });
+
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.type = 'button';
+                        deleteBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition';
+                        deleteBtn.textContent = 'Supprimer';
+                        deleteBtn.addEventListener('click', () => {
+                            const updated = loadHistory().filter((entry) => entry.id !== item.id);
+                            saveHistory(updated);
+                            renderHistoryList();
+                            showToast('Simulation supprimée.', 'info');
+                        });
+
+                        actionsRow.appendChild(loadBtn);
+                        actionsRow.appendChild(deleteBtn);
+
+                        card.appendChild(topRow);
+                        card.appendChild(verdictEl);
+                        card.appendChild(actionsRow);
+                        listEl.appendChild(card);
                     });
-
-                    const deleteBtn = document.createElement('button');
-                    deleteBtn.type = 'button';
-                    deleteBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition';
-                    deleteBtn.textContent = 'Supprimer';
-                    deleteBtn.addEventListener('click', () => {
-                        const updated = loadHistory().filter((entry) => entry.id !== item.id);
-                        saveHistory(updated);
-                        renderHistoryList();
-                        showToast('Simulation supprimée.', 'info');
-                    });
-
-                    actionsRow.appendChild(loadBtn);
-                    actionsRow.appendChild(deleteBtn);
-
-                    card.appendChild(topRow);
-                    card.appendChild(verdictEl);
-                    card.appendChild(actionsRow);
-                    listEl.appendChild(card);
                 });
             }
 
-            function saveCurrentToHistory() {
-                const input = document.getElementById('history-name-input');
+            function saveCurrentToHistory(sourceTab) {
+                const tab = sourceTab || state.activeMainTab || 'sell_or_stay';
+                const input = document.getElementById(tab === 'buy_or_rent' ? 'br-history-name-input' : 'history-name-input');
                 const now = new Date();
                 const dateLabel = now.toLocaleString('fr-FR', {
                     day: '2-digit',
@@ -1155,15 +1779,56 @@
                 const history = loadHistory();
                 history.unshift({
                     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    sourceTab: tab,
                     name,
                     dateLabel,
-                    verdict: getQuickVerdict(),
+                    verdict: tab === 'buy_or_rent' ? getBuyRentQuickVerdict() : getQuickVerdict(),
                     state: deepClone(state),
                 });
                 saveHistory(history);
                 if (input) input.value = '';
                 renderHistoryList();
                 showToast("Simulation enregistrée dans l'historique !", 'success');
+            }
+
+            function syncMainTabUI() {
+                const active = state.activeMainTab === 'buy_or_rent' ? 'buy_or_rent' : 'sell_or_stay';
+                const v1 = document.getElementById('view-sell-or-stay');
+                const v2 = document.getElementById('view-buy-or-rent');
+                if (v1) {
+                    v1.classList.toggle('hidden', active !== 'sell_or_stay');
+                    v1.classList.toggle('grid', active === 'sell_or_stay');
+                }
+                if (v2) {
+                    v2.classList.toggle('hidden', active !== 'buy_or_rent');
+                    v2.classList.toggle('grid', active === 'buy_or_rent');
+                }
+                document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+                    const isAct = btn.getAttribute('data-main-tab') === active;
+                    btn.classList.toggle('bg-blue-600', isAct);
+                    btn.classList.toggle('text-white', isAct);
+                    btn.classList.toggle('shadow-sm', isAct);
+                    btn.classList.toggle('bg-white', !isAct);
+                    btn.classList.toggle('text-slate-700', !isAct);
+                    btn.classList.toggle('border', !isAct);
+                    btn.classList.toggle('border-slate-200', !isAct);
+                    btn.classList.toggle('hover:bg-slate-100', !isAct);
+                });
+            }
+
+            function syncT1SavingsModeUI() {
+                const mode = state.savingsMode === 'fixed' ? 'fixed' : 'pct';
+                document.querySelectorAll('.t1-savings-mode-btn').forEach((btn) => {
+                    const isAct = btn.getAttribute('data-savings-mode') === mode;
+                    btn.classList.toggle('bg-white', isAct);
+                    btn.classList.toggle('text-slate-900', isAct);
+                    btn.classList.toggle('shadow-sm', isAct);
+                    btn.classList.toggle('text-slate-600', !isAct);
+                });
+                const pctWrap = document.getElementById('t1-savings-pct-wrap');
+                const fixedWrap = document.getElementById('t1-savings-fixed-wrap');
+                if (pctWrap) pctWrap.classList.toggle('hidden', mode !== 'pct');
+                if (fixedWrap) fixedWrap.classList.toggle('hidden', mode !== 'fixed');
             }
 
             function syncChartTabUI() {
@@ -1174,6 +1839,12 @@
                     t.classList.toggle('shadow-sm', isActive);
                     t.classList.toggle('text-slate-600', !isActive);
                 });
+                const wrapBrut = document.getElementById('wrap-show-brut');
+                if (wrapBrut) {
+                    wrapBrut.classList.toggle('hidden', state.activeChartMetric !== 'resteAVivre');
+                }
+                const cbBrut = document.getElementById('in-showBrutOnChart');
+                if (cbBrut) cbBrut.checked = Boolean(state.showBrutOnChart);
             }
 
             function syncScaleModeUI() {
@@ -1405,17 +2076,32 @@
             }
 
             /**
+             * Calcule l'épargne / placement mensuel effectif (plafonné au reste à vivre brut)
+             */
+            function computeT1MonthlySavings(ravBrut) {
+                if (ravBrut <= 0) return 0;
+                if (state.savingsMode === 'fixed') {
+                    return Math.min(ravBrut, Math.max(0, Number(state.savingsFixedMonthly) || 0));
+                }
+                const pct = Math.min(100, Math.max(0, Number(state.savingsSharePct) || 0));
+                return ravBrut * (pct / 100);
+            }
+
+            /**
              * Simule un scénario complet sur l'horizon H (0 à H)
              */
             function simulateScenario(sc) {
                 const H = state.horizon;
-                const rSavings = state.savingsRate / 100;
+                const rSavings = Math.max(0, state.savingsRate || 0) / 100;
+                const rMonthly = rSavings > 0 ? Math.pow(1 + rSavings, 1 / 12) - 1 : 0;
                 const rImmo = state.immoRate / 100;
                 const rRent = Math.max(0, state.rentInflationRate || 0) / 100;
                 const notaryFactor = state.notaryRate / 100;
-                const savingsSharePct = Math.min(100, Math.max(0, state.savingsSharePct || 0));
 
                 let cash = 0;
+                let cashInitial = 0;
+                let cashContributed = 0;
+                let cashGains = 0;
                 let ownedHouseBaseValue = state.houseValue;
                 let ownsCurrentHouse = true;
                 let ownsNewHouse = false;
@@ -1461,6 +2147,7 @@
                     gainNetReel = op.gainNetReel;
 
                     cash = cashLibere;
+                    cashInitial = cashLibere;
                     ownsCurrentHouse = false;
                     ownsNewHouse = true;
                     ownedHouseBaseValue = sc.buyPrice;
@@ -1477,6 +2164,7 @@
                 } else if (sc.id === 'sell_rent') {
                     apportNetVente = Math.max(0, state.houseValue - state.currentCRD);
                     cash = apportNetVente;
+                    cashInitial = apportNetVente;
                     cashLibere = apportNetVente;
                     gainNetReel = apportNetVente;
                     ownsCurrentHouse = false;
@@ -1495,6 +2183,7 @@
                 let retireResteAVivreSum = 0;
                 let retireYearsCount = 0;
                 let totalRAVSum = 0;
+                let totalRAVBrutSum = 0;
 
                 // Année 0 (point de départ aujourd'hui)
                 const debt0 = ownsCurrentHouse ? state.currentCRD : (ownsNewHouse ? newLoanPrincipal : 0);
@@ -1505,7 +2194,9 @@
                 const children0 = (state.child1Year > 0 ? state.child1Cost : 0) + (state.child2Year > 0 ? state.child2Cost : 0);
                 const rentalIncome0 = getRentalNetIncome(0);
                 const income0 = state.incomeNow + rentalIncome0;
-                const rav0 = income0 - housing0 - children0 - state.livingCosts;
+                const ravBrut0 = income0 - housing0 - children0 - state.livingCosts;
+                const epargne0 = computeT1MonthlySavings(ravBrut0);
+                const ravLibre0 = ravBrut0 - epargne0;
                 const events0 = sc.id.startsWith('sell_') ? ['Vente initiale'] : ['Départ'];
                 if ((sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') && newLoanPrincipal <= 0) {
                     events0.push('🔑 Payée immédiatement');
@@ -1519,8 +2210,13 @@
                     rentalIncome: rentalIncome0,
                     housing: housing0,
                     children: children0,
-                    resteAVivre: rav0,
+                    resteAVivreBrut: ravBrut0,
+                    epargneMois: epargne0,
+                    resteAVivre: ravLibre0,
                     cash: cash,
+                    cashInitial: cashInitial,
+                    cashContributed: 0,
+                    cashGains: 0,
                     houseValue: houseVal0,
                     debt: debt0,
                     netWorth: houseVal0 + cash - debt0,
@@ -1557,19 +2253,30 @@
                         housing = loanPay + sc.charges;
                     }
 
-                    const resteAVivre = income - housing - children - state.livingCosts;
-                    totalRAVSum += resteAVivre;
-                    if (resteAVivre < minResteAVivre) {
-                        minResteAVivre = resteAVivre;
+                    const ravBrut = income - housing - children - state.livingCosts;
+                    const epargneMois = computeT1MonthlySavings(ravBrut);
+                    const ravLibre = ravBrut - epargneMois;
+                    totalRAVSum += ravLibre;
+                    totalRAVBrutSum += ravBrut;
+                    if (ravLibre < minResteAVivre) {
+                        minResteAVivre = ravLibre;
                         minResteAVivreYear = y;
                     }
 
-                    // Capitalisation du cash existant (AVANT produit de vente différée -> zéro intérêt rétroactif)
-                    if (cash > 0) {
-                        cash = cash * (1 + rSavings);
+                    // Capitalisation mensuelle exacte sur l'épargne existante + versements mensuels (AVANT produit de vente différée)
+                    for (let m = 0; m < 12; m++) {
+                        if (cash > 0 && rMonthly > 0) {
+                            const interest = cash * rMonthly;
+                            cash += interest;
+                            cashGains += interest;
+                        }
+                        if (ravBrut >= 0) {
+                            cash += epargneMois;
+                            cashContributed += epargneMois;
+                        } else {
+                            cash += ravBrut;
+                        }
                     }
-                    const annualRAV = resteAVivre * 12;
-                    cash += annualRAV >= 0 ? annualRAV * (savingsSharePct / 100) : annualRAV;
 
                     // Gros travaux maison actuelle à l'année 5 si on y reste au-delà de l'année 5
                     if (ownsCurrentHouse && y === 5 && state.currentWorks > 0 && !(sc.id === 'deferred' && y === state.deferredYear)) {
@@ -1585,7 +2292,7 @@
                         }
                     }
 
-                    // Étape B : Vente différée à la FIN de l'année deferredYear (les nouvelles charges démarrent à y = deferredYear + 1)
+                    // Étape B : Vente différée à la FIN de l'année deferredYear (sans intérêt rétroactif)
                     if (sc.id === 'deferred' && y === state.deferredYear && ownsCurrentHouse) {
                         events.push('🏷️ Vente & Rachat (fin d\'année)');
                         const salePrice = state.houseValue * Math.pow(1 + rImmo, y);
@@ -1611,8 +2318,8 @@
                         gainNetReel = op.gainNetReel;
                         saleExecuted = true;
 
-                        // Ajout sans intérêt rétroactif sur l'année de vente
                         cash += cashLibere;
+                        cashInitial += cashLibere;
 
                         ownsCurrentHouse = false;
                         ownsNewHouse = true;
@@ -1669,7 +2376,7 @@
                         retireCash = cash;
                     }
                     if (isRetired) {
-                        retireResteAVivreSum += resteAVivre;
+                        retireResteAVivreSum += ravLibre;
                         retireYearsCount++;
                     }
 
@@ -1681,8 +2388,13 @@
                         rentalIncome,
                         housing,
                         children,
-                        resteAVivre,
+                        resteAVivreBrut: ravBrut,
+                        epargneMois,
+                        resteAVivre: ravLibre,
                         cash,
+                        cashInitial,
+                        cashContributed,
+                        cashGains,
                         houseValue: houseVal,
                         debt,
                         netWorth,
@@ -1690,7 +2402,8 @@
                 }
 
                 const finalRow = rows[rows.length - 1];
-                const avgRAV = H > 0 ? (totalRAVSum / H) : rav0;
+                const avgRAV = H > 0 ? (totalRAVSum / H) : ravLibre0;
+                const avgRAVBrut = H > 0 ? (totalRAVBrutSum / H) : ravBrut0;
                 const avgRetireRAV = retireYearsCount > 0 ? (retireResteAVivreSum / retireYearsCount) : finalRow.resteAVivre;
                 const coutPerduTotal = notaryFees + worksAtSale + newLoanTotalCost + currentWorksPaid;
 
@@ -1734,14 +2447,20 @@
                     loanEndYear,
                     loanEndLabel,
                     freedLoanMonthly,
-                    ravNow: rav0,
+                    ravNow: ravLibre0,
+                    ravBrutNow: ravBrut0,
+                    epargneNow: epargne0,
                     avgRAV,
+                    avgRAVBrut,
                     avgRetireRAV,
                     ravAfterChildren,
                     ravAfterLoan,
                     ravAtRetire,
                     retireCash,
                     finalCash: finalRow.cash,
+                    finalCashInitial: finalRow.cashInitial,
+                    finalCashContributed: finalRow.cashContributed,
+                    finalCashGains: finalRow.cashGains,
                     finalNetWorth: finalRow.netWorth,
                     minResteAVivre,
                     minResteAVivreYear,
@@ -1978,10 +2697,25 @@
                 const activeRes = lastResults[state.activeScenarioId] || checkedResults[0];
                 if (!activeRes) return;
 
-                // KPI 1 : Reste à vivre mensuel
+                // KPI 1 : Reste à vivre libre / mensuel (distinction Brut / Épargne / Libre)
+                const ravTitleEl = document.getElementById('kpi-rav-title');
                 const ravNowEl = document.getElementById('kpi-rav-now');
+                const ravSavingsEl = document.getElementById('kpi-rav-savings-line');
+                const hasEpargne = activeRes.epargneNow > 0.5;
+                if (ravTitleEl) {
+                    ravTitleEl.textContent = hasEpargne ? '💶 Reste à vivre libre / mois' : '💶 Reste à vivre mensuel';
+                }
                 ravNowEl.textContent = `${fmtEuro(activeRes.ravNow)} / mois`;
                 ravNowEl.className = `text-2xl font-extrabold mt-1 ${activeRes.ravNow < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+                if (ravSavingsEl) {
+                    if (hasEpargne) {
+                        ravSavingsEl.textContent = `Dont épargné/placé : ${fmtEuro(activeRes.epargneNow)}/m • Brut : ${fmtEuro(activeRes.ravBrutNow)}/m`;
+                        ravSavingsEl.classList.remove('hidden');
+                    } else {
+                        ravSavingsEl.textContent = '';
+                        ravSavingsEl.classList.add('hidden');
+                    }
+                }
 
                 const evoParts = [];
                 if (activeRes.ravAfterChildren !== null) {
@@ -2188,57 +2922,50 @@
                         milestones.push({ year: state.deferredYear, label: 'Vente diff.', color: '#2563eb' });
                     }
 
-                    // 🔑 Fin crédit Statu Quo
-                    if (state.scenarios.stay.checked && state.currentCRD > 0 && state.currentLoanYears > 0) {
-                        milestones.push({
-                            year: state.currentLoanYears,
-                            label: '🔑 Fin Statu Quo',
-                            color: '#475569',
-                        });
-                    }
-
-                    // 🔑 Fin crédit rachat — Vendre → Plus cher (avec ré-emprunt)
-                    const pricierRes = lastResults['sell_pricier'];
-                    const hasPricierLoanMarker = Boolean(
-                        state.scenarios.sell_pricier.checked &&
-                        pricierRes &&
-                        pricierRes.newLoanPrincipal > 0 &&
-                        pricierRes.loanEndYear > 0
-                    );
-                    if (hasPricierLoanMarker) {
-                        milestones.push({
-                            year: pricierRes.loanEndYear,
-                            label: '🔑 Fin crédit rachat',
-                            color: '#d97706',
-                        });
-                    }
-
-                    // 🔑 Fin crédit rachat — Rester puis vendre (si ré-emprunt)
-                    const deferredRes = lastResults['deferred'];
-                    if (state.scenarios.deferred.checked &&
-                        deferredRes &&
-                        deferredRes.newLoanPrincipal > 0 &&
-                        deferredRes.loanEndYear > 0) {
-                        milestones.push({
-                            year: deferredRes.loanEndYear,
-                            label: hasPricierLoanMarker ? '🔑 Fin crédit rachat (diff.)' : '🔑 Fin crédit rachat',
-                            color: '#2563eb',
-                        });
-                    }
-
-                    // 🔑 Fin crédit rachat — Vendre → Moins cher (si l'utilisateur a mis un ré-emprunt)
-                    const cheaperRes = lastResults['sell_cheaper'];
-                    if (state.scenarios.sell_cheaper.checked &&
-                        cheaperRes &&
-                        cheaperRes.newLoanPrincipal > 0 &&
-                        cheaperRes.loanEndYear > 0 &&
-                        !(hasPricierLoanMarker && cheaperRes.loanEndYear === pricierRes.loanEndYear)) {
-                        milestones.push({
-                            year: cheaperRes.loanEndYear,
-                            label: '🔑 Fin crédit rachat',
-                            color: '#059669',
-                        });
-                    }
+                    // 🔑 Fin de maison à payer sur CHAQUE scénario coché (y compris Payée An 0)
+                    const checkedScenarios = Object.values(state.scenarios).filter((s) => s.checked);
+                    checkedScenarios.forEach((sc) => {
+                        if (sc.id === 'sell_rent') return;
+                        const res = lastResults[sc.id];
+                        if (!res) return;
+                        if (sc.id === 'stay') {
+                            if (state.currentCRD > 0 && state.currentLoanYears > 0) {
+                                milestones.push({
+                                    year: state.currentLoanYears,
+                                    label: '🔑 Fin Statu Quo',
+                                    color: '#475569',
+                                });
+                            } else {
+                                milestones.push({
+                                    year: 0,
+                                    label: '🔑 Payée An 0 (Statu Quo)',
+                                    color: '#475569',
+                                });
+                            }
+                            return;
+                        }
+                        if (res.newLoanPrincipal > 0 && res.loanEndYear > 0) {
+                            const shortLbl = sc.id === 'sell_pricier' ? 'Plus cher'
+                                : (sc.id === 'sell_cheaper' ? 'Moins cher' : 'Vente diff.');
+                            milestones.push({
+                                year: res.loanEndYear,
+                                label: `🔑 Fin crédit (${shortLbl})`,
+                                color: sc.color,
+                            });
+                        } else if (res.loanEndYear === 0) {
+                            milestones.push({
+                                year: 0,
+                                label: '🔑 Payée An 0',
+                                color: '#059669',
+                            });
+                        } else if (sc.id === 'deferred' && res.loanEndYear > 0) {
+                            milestones.push({
+                                year: res.loanEndYear,
+                                label: '🔑 Fin crédit (Vente diff.)',
+                                color: sc.color,
+                            });
+                        }
+                    });
 
                     const placed = assignMilestoneLanes(milestones, state.horizon, (yr) => x.getPixelForValue(yr));
 
@@ -2259,11 +2986,11 @@
                         ctx.textBaseline = 'bottom';
                         const halfW = ctx.measureText(m.label).width / 2;
                         const clampedX = Math.min(right - halfW - 2, Math.max(left + halfW + 2, xPos));
-                        const yText = Math.max(12, top - 6 - (m.lane % 3) * 13);
+                        const yText = Math.max(12, top - 6 - (m.lane % 4) * 13);
 
                         // Petit fond blanc discret derrière l'étiquette pour une lisibilité parfaite
                         const textW = halfW * 2;
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
                         ctx.fillRect(clampedX - halfW - 2, yText - 11, textW + 4, 12);
 
                         ctx.fillStyle = m.color;
@@ -2292,7 +3019,29 @@
                     pointHoverRadius: 5,
                     tension: 0.06,
                     fill: false,
+                    _rows: r.rows,
+                    _isBrutOverlay: false,
                 }));
+
+                // Option : afficher aussi la courbe brute avant épargne pour le scénario sélectionné
+                if (metric === 'resteAVivre' && state.showBrutOnChart) {
+                    const activeRes = lastResults[state.activeScenarioId] || checkedResults[0];
+                    if (activeRes) {
+                        datasets.push({
+                            label: `Brut avant épargne (${activeRes.scenario.shortName})`,
+                            data: activeRes.rows.map((row) => Math.round(row.resteAVivreBrut)),
+                            borderColor: activeRes.scenario.color,
+                            borderDash: [6, 4],
+                            borderWidth: 1.8,
+                            pointRadius: 1.5,
+                            pointHoverRadius: 4,
+                            tension: 0.06,
+                            fill: false,
+                            _rows: activeRes.rows,
+                            _isBrutOverlay: true,
+                        });
+                    }
+                }
 
                 if (mainChart) {
                     mainChart.destroy();
@@ -2320,7 +3069,7 @@
                         maintainAspectRatio: false,
                         layout: {
                             padding: {
-                                top: 44,
+                                top: 56,
                                 right: 12,
                             },
                         },
@@ -2338,11 +3087,24 @@
                                 backgroundColor: '#0f172a',
                                 padding: 12,
                                 titleFont: { family: 'Inter', size: 12, weight: '700' },
-                                bodyFont: { family: 'Inter', size: 12 },
+                                bodyFont: { family: 'Inter', size: 11.5 },
                                 callbacks: {
                                     label: (context) => {
-                                        const suffix = metric === 'resteAVivre' ? ' €/mois' : ' €';
-                                        return ` ${context.dataset.label} : ${context.parsed.y.toLocaleString('fr-FR')}${suffix}`;
+                                        const ds = context.dataset;
+                                        const row = ds._rows ? ds._rows[context.dataIndex] : null;
+                                        if (metric === 'resteAVivre') {
+                                            if (ds._isBrutOverlay) {
+                                                return ` ${ds.label} : ${context.parsed.y.toLocaleString('fr-FR')} €/mois`;
+                                            }
+                                            if (row && row.epargneMois > 0.5) {
+                                                return ` ${ds.label} : ${context.parsed.y.toLocaleString('fr-FR')} €/m libre (épargné ${Math.round(row.epargneMois).toLocaleString('fr-FR')} €/m • brut ${Math.round(row.resteAVivreBrut).toLocaleString('fr-FR')} €/m)`;
+                                            }
+                                            return ` ${ds.label} : ${context.parsed.y.toLocaleString('fr-FR')} €/mois`;
+                                        }
+                                        if (metric === 'cash' && row) {
+                                            return ` ${ds.label} : ${context.parsed.y.toLocaleString('fr-FR')} € (init. ${Math.round(row.cashInitial).toLocaleString('fr-FR')} € + versé ${Math.round(row.cashContributed).toLocaleString('fr-FR')} € + intérêts +${Math.round(row.cashGains).toLocaleString('fr-FR')} €)`;
+                                        }
+                                        return ` ${ds.label} : ${context.parsed.y.toLocaleString('fr-FR')} €`;
                                     },
                                 },
                             },
@@ -2441,6 +3203,8 @@
             <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.income)}</td>
             <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.housing)}</td>
             <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.children)}</td>
+            <td class="py-2 px-2 text-right text-slate-600 whitespace-nowrap">${fmtEuro(row.resteAVivreBrut)}</td>
+            <td class="py-2 px-2 text-right text-blue-700 font-medium whitespace-nowrap">${fmtEuro(row.epargneMois)}</td>
             <td class="py-2 px-2 text-right font-semibold whitespace-nowrap ${row.resteAVivre < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtEuro(row.resteAVivre)}</td>
             <td class="py-2 px-2 text-right font-semibold whitespace-nowrap ${row.cash < 0 ? 'text-rose-600' : 'text-slate-900'}">${fmtEuro(row.cash)}</td>
             <td class="py-2 px-2 text-right text-slate-700 whitespace-nowrap">${fmtEuro(row.houseValue)}</td>
@@ -2448,6 +3212,606 @@
           `;
                     tbody.appendChild(tr);
                 });
+            }
+
+            // ==================== ONGLET 2 : ACHETER OU LOUER (+ ETF) ====================
+            function simulateBuyVsRent(brInput) {
+                const br = Object.assign(deepClone(DEFAULT_STATE.buyRent), brInput || {});
+                const H = Math.max(1, Math.round(br.horizon || 20));
+                const rIncome = Math.max(0, br.incomeGrowthRate || 0) / 100;
+                const rImmo = (br.immoRate || 0) / 100;
+                const rRent = Math.max(0, br.rentGrowthRate || 0) / 100;
+                const rEtfAnnual = Math.max(0, br.etfRate || 0) / 100;
+                const rEtfMonthly = rEtfAnnual > 0 ? Math.pow(1 + rEtfAnnual, 1 / 12) - 1 : 0;
+                const taxRate = Math.min(100, Math.max(0, br.etfTaxRate || 0)) / 100;
+
+                const buyPrice = Math.max(0, br.buyPrice || 0);
+                const notaryFees = buyPrice * (Math.max(0, br.notaryRate || 0) / 100);
+                const initialWorks = Math.max(0, br.initialWorks || 0);
+                const coutTotalAchat = buyPrice + notaryFees + initialWorks;
+                const initialSavings = Math.max(0, br.initialSavings || 0);
+                const effectiveDownPayment = Math.min(coutTotalAchat, Math.min(initialSavings, Math.max(0, br.downPayment || 0)));
+                const buyInitialEtf = Math.max(0, initialSavings - effectiveDownPayment);
+                const loanPrincipal = Math.max(0, coutTotalAchat - effectiveDownPayment);
+                const loanDuration = Math.max(1, Math.round(br.loanDuration || 20));
+                const loanMonthly = loanPrincipal > 0
+                    ? computeMonthlyLoanPayment(loanPrincipal, br.loanRate || 0, br.insRate || 0, loanDuration)
+                    : 0;
+                const loanTotalCost = loanPrincipal > 0
+                    ? Math.max(0, (loanMonthly * 12 * loanDuration) - loanPrincipal)
+                    : 0;
+                const loanEndYear = loanPrincipal > 0 ? loanDuration : 0;
+
+                const rentInitialEtf = br.investInitialInRent ? initialSavings : 0;
+                const rentUninvestedCash = br.investInitialInRent ? 0 : initialSavings;
+
+                const computeDirectEtf = (ravBrut) => {
+                    if (ravBrut <= 0) return 0;
+                    if (br.etfSavingsMode === 'pct') {
+                        return ravBrut * (Math.min(100, Math.max(0, br.etfPctMonthly || 0)) / 100);
+                    }
+                    return Math.min(ravBrut, Math.max(0, br.etfFixedMonthly || 0));
+                };
+
+                const applyTax = (gross, contributed) => {
+                    const gain = Math.max(0, gross - contributed);
+                    return gross - (gain * taxRate);
+                };
+
+                let buyEtf = buyInitialEtf;
+                let buyEtfContributed = buyInitialEtf;
+                let buyDeficit = 0;
+
+                let rentEtf = rentInitialEtf;
+                let rentEtfContributed = rentInitialEtf;
+                let rentDeficit = 0;
+
+                const rows = [];
+                let breakevenYear = null;
+
+                for (let y = 0; y <= H; y++) {
+                    const income = Math.max(0, br.income || 0) * Math.pow(1 + rIncome, y);
+                    const living = Math.max(0, br.livingCosts || 0);
+
+                    const buyLoanActive = loanPrincipal > 0 && (y === 0 || y <= loanDuration);
+                    const buyHousing = (buyLoanActive ? loanMonthly : 0) + Math.max(0, br.ownerCharges || 0);
+                    const rentHousing = Math.max(0, br.rent || 0) * Math.pow(1 + rRent, y);
+
+                    const buyRavBrut = income - buyHousing - living;
+                    const rentRavBrut = income - rentHousing - living;
+
+                    const buyEtfMonthly = computeDirectEtf(buyRavBrut);
+                    let rentEtfMonthly = computeDirectEtf(rentRavBrut);
+                    if (br.investRentDiff && rentHousing < buyHousing) {
+                        const diffSavings = buyHousing - rentHousing;
+                        rentEtfMonthly = Math.min(Math.max(0, rentRavBrut), buyEtfMonthly + diffSavings);
+                    }
+
+                    const buyRavLibre = buyRavBrut - buyEtfMonthly;
+                    const rentRavLibre = rentRavBrut - rentEtfMonthly;
+
+                    if (y >= 1) {
+                        for (let m = 0; m < 12; m++) {
+                            if (buyEtf > 0 && rEtfMonthly > 0) buyEtf *= (1 + rEtfMonthly);
+                            if (buyRavBrut >= 0) {
+                                buyEtf += buyEtfMonthly;
+                                buyEtfContributed += buyEtfMonthly;
+                            } else {
+                                buyDeficit += buyRavBrut;
+                            }
+
+                            if (rentEtf > 0 && rEtfMonthly > 0) rentEtf *= (1 + rEtfMonthly);
+                            if (rentRavBrut >= 0) {
+                                rentEtf += rentEtfMonthly;
+                                rentEtfContributed += rentEtfMonthly;
+                            } else {
+                                rentDeficit += rentRavBrut;
+                            }
+                        }
+                    }
+
+                    const houseVal = buyPrice * Math.pow(1 + rImmo, y);
+                    const buyDebt = loanPrincipal > 0
+                        ? computeRemainingPrincipal(loanPrincipal, br.loanRate || 0, loanDuration, y)
+                        : 0;
+                    const immoNet = houseVal - buyDebt;
+
+                    const buyEtfNet = applyTax(buyEtf, buyEtfContributed);
+                    const rentEtfNet = applyTax(rentEtf, rentEtfContributed);
+
+                    const buyNetWorth = immoNet + buyEtfNet + buyDeficit;
+                    const rentNetWorth = rentEtfNet + rentUninvestedCash + rentDeficit;
+
+                    if (y >= 1 && breakevenYear === null && buyNetWorth >= rentNetWorth) {
+                        breakevenYear = y;
+                    }
+
+                    rows.push({
+                        year: y,
+                        calYear: CURRENT_YEAR + y,
+                        income,
+                        buyHousing,
+                        rentHousing,
+                        buyRavBrut,
+                        rentRavBrut,
+                        buyEtfMonthly,
+                        rentEtfMonthly,
+                        buyRavLibre,
+                        rentRavLibre,
+                        buyEtfGross: buyEtf,
+                        buyEtfNet,
+                        buyEtfContributed,
+                        buyEtfGains: Math.max(0, buyEtf - buyEtfContributed),
+                        rentEtfGross: rentEtf,
+                        rentEtfNet,
+                        rentEtfContributed,
+                        rentEtfGains: Math.max(0, rentEtf - rentEtfContributed),
+                        houseValue: houseVal,
+                        buyDebt,
+                        immoNet,
+                        buyNetWorth,
+                        rentNetWorth,
+                    });
+                }
+
+                const last = rows[rows.length - 1];
+                const first = rows[0];
+                const postLoanRow = (loanEndYear > 0 && loanEndYear < H) ? rows[loanEndYear + 1] : last;
+
+                return {
+                    params: br,
+                    rows,
+                    notaryFees,
+                    coutTotalAchat,
+                    effectiveDownPayment,
+                    buyInitialEtf,
+                    loanPrincipal,
+                    loanDuration,
+                    loanMonthly,
+                    loanTotalCost,
+                    loanEndYear,
+                    breakevenYear,
+                    first,
+                    last,
+                    postLoanRow,
+                    finalBuyNetWorth: last.buyNetWorth,
+                    finalRentNetWorth: last.rentNetWorth,
+                };
+            }
+
+            function computeBrChartYBounds(metric, brRes, scaleMode) {
+                if (scaleMode !== 'fixed' || !brRes || !brRes.rows.length) return {};
+                let dataMin = Infinity;
+                let dataMax = -Infinity;
+                brRes.rows.forEach((row) => {
+                    const vals = metric === 'resteAVivre'
+                        ? [Math.round(row.buyRavLibre), Math.round(row.rentRavLibre)]
+                        : (metric === 'etfCapital'
+                            ? [Math.round(row.buyEtfNet), Math.round(row.rentEtfNet)]
+                            : [Math.round(row.buyNetWorth), Math.round(row.rentNetWorth)]);
+                    vals.forEach((v) => {
+                        if (v < dataMin) dataMin = v;
+                        if (v > dataMax) dataMax = v;
+                    });
+                });
+                if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax)) return {};
+
+                if (metric === 'resteAVivre') {
+                    const min = dataMin < -1500 ? Math.floor(dataMin / 1000) * 1000 : -1500;
+                    const max = dataMax > 5000 ? Math.ceil(dataMax / 1000) * 1000 : 5000;
+                    return { min, max, stepSize: 500 };
+                }
+                if (metric === 'etfCapital') {
+                    const min = 0;
+                    const max = dataMax > 400000 ? Math.ceil(dataMax / 100000) * 100000 : 400000;
+                    return { min, max, stepSize: 50000 };
+                }
+                if (metric === 'netWorth') {
+                    const min = dataMin < 0 ? Math.floor(dataMin / 100000) * 100000 : 0;
+                    const max = dataMax > 700000 ? Math.ceil(dataMax / 100000) * 100000 : 700000;
+                    return { min, max, stepSize: 100000 };
+                }
+                return {};
+            }
+
+            const brMilestonePlugin = {
+                id: 'brMilestoneLines',
+                beforeDatasetsDraw(chart) {
+                    const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+                    if (!y || y.min > 0 || y.max < 0) return;
+                    const yZero = y.getPixelForValue(0);
+                    if (yZero < top - 1 || yZero > bottom + 1) return;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(220, 38, 38, 0.58)';
+                    ctx.lineWidth = 1.6;
+                    ctx.moveTo(left, yZero);
+                    ctx.lineTo(right, yZero);
+                    ctx.stroke();
+                    ctx.restore();
+                },
+                afterDraw(chart) {
+                    if (!lastBrResult) return;
+                    const { ctx, chartArea: { left, right, top, bottom }, scales: { x } } = chart;
+                    const H = lastBrResult.params.horizon;
+                    const milestones = [];
+                    if (lastBrResult.loanEndYear > 0 && lastBrResult.loanEndYear <= H) {
+                        milestones.push({ year: lastBrResult.loanEndYear, label: '🔑 Fin crédit achat', color: '#2563eb' });
+                    } else if (lastBrResult.loanEndYear === 0) {
+                        milestones.push({ year: 0, label: '🔑 Payée An 0', color: '#2563eb' });
+                    }
+                    if (lastBrResult.breakevenYear !== null && lastBrResult.breakevenYear <= H) {
+                        milestones.push({ year: lastBrResult.breakevenYear, label: '⚖️ Point de bascule', color: '#d97706' });
+                    }
+                    const placed = assignMilestoneLanes(milestones, H, (yr) => x.getPixelForValue(yr));
+                    ctx.save();
+                    placed.forEach((m) => {
+                        const xPos = x.getPixelForValue(m.year);
+                        ctx.beginPath();
+                        ctx.setLineDash([4, 4]);
+                        ctx.strokeStyle = m.color;
+                        ctx.lineWidth = 1.5;
+                        ctx.moveTo(xPos, top);
+                        ctx.lineTo(xPos, bottom);
+                        ctx.stroke();
+
+                        ctx.setLineDash([]);
+                        ctx.font = '600 10px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        const halfW = ctx.measureText(m.label).width / 2;
+                        const clampedX = Math.min(right - halfW - 2, Math.max(left + halfW + 2, xPos));
+                        const yText = Math.max(12, top - 6 - (m.lane % 3) * 13);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                        ctx.fillRect(clampedX - halfW - 2, yText - 11, halfW * 2 + 4, 12);
+                        ctx.fillStyle = m.color;
+                        ctx.fillText(m.label, clampedX, yText);
+                    });
+                    ctx.restore();
+                },
+            };
+
+            function renderBuyRentChart(brRes) {
+                const canvas = document.getElementById('br-chart');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const br = state.buyRent;
+                const metric = br.activeChartMetric || 'resteAVivre';
+                const yBounds = computeBrChartYBounds(metric, brRes, br.chartScaleMode || 'fixed');
+                const labels = brRes.rows.map((r) => `An ${r.year} (${r.calYear})`);
+
+                const datasets = metric === 'resteAVivre'
+                    ? [
+                        {
+                            label: '🏠 Acheter (libre / mois)',
+                            data: brRes.rows.map((r) => Math.round(r.buyRavLibre)),
+                            borderColor: '#2563eb',
+                            borderWidth: 2.8,
+                            pointRadius: 2.5,
+                            tension: 0.06,
+                            fill: false,
+                        },
+                        {
+                            label: '🔑 Louer + ETF (libre / mois)',
+                            data: brRes.rows.map((r) => Math.round(r.rentRavLibre)),
+                            borderColor: '#059669',
+                            borderWidth: 2.8,
+                            pointRadius: 2.5,
+                            tension: 0.06,
+                            fill: false,
+                        },
+                    ]
+                    : (metric === 'etfCapital'
+                        ? [
+                            {
+                                label: '🏠 Achat + ETF',
+                                data: brRes.rows.map((r) => Math.round(r.buyEtfNet)),
+                                borderColor: '#2563eb',
+                                borderWidth: 2.8,
+                                pointRadius: 2.5,
+                                tension: 0.06,
+                                fill: false,
+                            },
+                            {
+                                label: '🔑 Location + ETF',
+                                data: brRes.rows.map((r) => Math.round(r.rentEtfNet)),
+                                borderColor: '#059669',
+                                borderWidth: 2.8,
+                                pointRadius: 2.5,
+                                tension: 0.06,
+                                fill: false,
+                            },
+                        ]
+                        : [
+                            {
+                                label: '🏠 Acheter (Immo net + ETF)',
+                                data: brRes.rows.map((r) => Math.round(r.buyNetWorth)),
+                                borderColor: '#2563eb',
+                                borderWidth: 2.8,
+                                pointRadius: 2.5,
+                                tension: 0.06,
+                                fill: false,
+                            },
+                            {
+                                label: '🔑 Louer + ETF (Patrimoine global)',
+                                data: brRes.rows.map((r) => Math.round(r.rentNetWorth)),
+                                borderColor: '#059669',
+                                borderWidth: 2.8,
+                                pointRadius: 2.5,
+                                tension: 0.06,
+                                fill: false,
+                            },
+                        ]);
+
+                if (brChart) brChart.destroy();
+
+                const yScaleConfig = {
+                    grid: {
+                        color: (c) => (c.tick && c.tick.value === 0 ? 'rgba(220, 38, 38, 0.6)' : '#f1f5f9'),
+                        lineWidth: (c) => (c.tick && c.tick.value === 0 ? 1.8 : 1),
+                    },
+                    ticks: {
+                        font: { size: 11 },
+                        callback: (val) => val.toLocaleString('fr-FR') + ' €',
+                    },
+                };
+                if (typeof yBounds.min === 'number') yScaleConfig.min = yBounds.min;
+                if (typeof yBounds.max === 'number') yScaleConfig.max = yBounds.max;
+                if (typeof yBounds.stepSize === 'number') yScaleConfig.ticks.stepSize = yBounds.stepSize;
+
+                brChart = new Chart(ctx, {
+                    type: 'line',
+                    data: { labels, datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 44, right: 12 } },
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12, weight: '600' } },
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                padding: 12,
+                                bodyFont: { family: 'Inter', size: 11.5 },
+                                callbacks: {
+                                    label: (context) => {
+                                        const row = brRes.rows[context.dataIndex];
+                                        if (metric === 'resteAVivre') {
+                                            const etfM = context.datasetIndex === 0 ? row.buyEtfMonthly : row.rentEtfMonthly;
+                                            return ` ${context.dataset.label} : ${context.parsed.y.toLocaleString('fr-FR')} €/m (ETF ${Math.round(etfM).toLocaleString('fr-FR')} €/m)`;
+                                        }
+                                        if (metric === 'etfCapital') {
+                                            const contrib = context.datasetIndex === 0 ? row.buyEtfContributed : row.rentEtfContributed;
+                                            const gains = context.datasetIndex === 0 ? row.buyEtfGains : row.rentEtfGains;
+                                            const taxTxt = br.etfTaxRate > 0 ? ` • net après ${br.etfTaxRate}% PV` : '';
+                                            return ` ${context.dataset.label} : ${context.parsed.y.toLocaleString('fr-FR')} € (versé ${Math.round(contrib).toLocaleString('fr-FR')} € • intérêts +${Math.round(gains).toLocaleString('fr-FR')} €${taxTxt})`;
+                                        }
+                                        return ` ${context.dataset.label} : ${context.parsed.y.toLocaleString('fr-FR')} €`;
+                                    },
+                                },
+                            },
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 11 } } },
+                            y: yScaleConfig,
+                        },
+                    },
+                    plugins: [brMilestonePlugin],
+                });
+            }
+
+            function renderBuyRentVerdictAndKPIs(brRes) {
+                const banner = document.getElementById('br-verdict-banner');
+                if (!banner) return;
+                const { first, last, postLoanRow, breakevenYear, loanEndYear, params } = brRes;
+                const diffNW = last.buyNetWorth - last.rentNetWorth;
+                const diffRavNow = first.buyRavLibre - first.rentRavLibre;
+                const winner = diffNW >= 0 ? '🏠 Acheter' : '🔑 Louer + ETF';
+                const beText = breakevenYear !== null
+                    ? `Point de bascule (où l'Achat rattrape la Location + ETF) : <strong>An ${breakevenYear} (${CURRENT_YEAR + breakevenYear})</strong>.`
+                    : `Sur ${params.horizon} ans, l'achat ne rattrape pas le patrimoine de la Location + ETF.`;
+
+                banner.className = `rounded-2xl border p-5 shadow-sm ${diffNW >= 0 ? 'border-blue-200 bg-blue-50/70' : 'border-emerald-200 bg-emerald-50/70'}`;
+                banner.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="text-2xl shrink-0">${diffNW >= 0 ? '🏠' : '📈'}</span>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">À ${params.horizon} ans, avantage patrimoine : ${winner} (${fmtEuro(Math.abs(diffNW))})</h2>
+              <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+                Reste à vivre libre aujourd'hui : <strong>Achat ${fmtEuro(first.buyRavLibre)}/m</strong> vs <strong>Location ${fmtEuro(first.rentRavLibre)}/m</strong> (${fmtEuro(diffRavNow, true)}/m).
+                Après fin du crédit : <strong>${fmtEuro(postLoanRow.buyRavLibre)}/m</strong> (Achat) vs <strong>${fmtEuro(postLoanRow.rentRavLibre)}/m</strong> (Location).<br/>
+                ${beText}
+              </p>
+            </div>
+          </div>
+        `;
+
+                document.getElementById('br-kpi-rav-main').textContent = `Achat ${fmtEuro(first.buyRavLibre)} / Loc ${fmtEuro(first.rentRavLibre)}`;
+                document.getElementById('br-kpi-rav-sub').textContent =
+                    `ETF/m départ — Achat : ${fmtEuro(first.buyEtfMonthly)} • Loc : ${fmtEuro(first.rentEtfMonthly)} (brut : ${fmtEuro(first.buyRavBrut)} / ${fmtEuro(first.rentRavBrut)}).`;
+
+                const taxLabel = params.etfTaxRate > 0 ? ` (net ${params.etfTaxRate}% PV)` : ' (brut)';
+                document.getElementById('br-kpi-etf-main').textContent = `Loc ${fmtEuro(last.rentEtfNet)}${taxLabel}`;
+                document.getElementById('br-kpi-etf-sub').textContent =
+                    `Loc — versé ${fmtEuro(last.rentEtfContributed)} • intérêts +${fmtEuro(last.rentEtfGains)}. Achat : ${fmtEuro(last.buyEtfNet)} (versé ${fmtEuro(last.buyEtfContributed)} • +${fmtEuro(last.buyEtfGains)}).`;
+
+                document.getElementById('br-kpi-loan-main').textContent = loanEndYear === 0
+                    ? 'Payée immédiatement (0 crédit)'
+                    : `Dans ${loanEndYear} ans (en ${CURRENT_YEAR + loanEndYear})`;
+                document.getElementById('br-kpi-loan-sub').textContent = loanEndYear === 0
+                    ? 'Achat financé comptant sans emprunt.'
+                    : `Mensualité libérée : ${fmtEuro(brRes.loanMonthly)}/m • Coût total crédit : ${fmtEuro(brRes.loanTotalCost)}.`;
+
+                document.getElementById('br-kpi-nw-main').textContent = `Achat ${fmtEuro(last.buyNetWorth)}`;
+                document.getElementById('br-kpi-nw-sub').textContent =
+                    `Bien ${fmtEuro(last.houseValue)} − Dette ${fmtEuro(last.buyDebt)} + ETF ${fmtEuro(last.buyEtfNet)} vs Loc+ETF : ${fmtEuro(last.rentNetWorth)}.`;
+
+                const surplusNote = document.getElementById('br-surplus-note');
+                if (surplusNote) {
+                    surplusNote.textContent = brRes.buyInitialEtf > 0
+                        ? `Surplus d'apport placé sur ETF dès An 0 (Achat) : ${fmtEuro(brRes.buyInitialEtf)}`
+                        : `Apport utilisé à 100 % dans l'achat (0 € d'ETF au départ côté Achat).`;
+                }
+            }
+
+            function renderBuyRentComparisonTable(brRes) {
+                const tbody = document.getElementById('br-comparison-tbody');
+                if (!tbody) return;
+                const { first, last, loanEndYear, params, notaryFees, loanTotalCost } = brRes;
+                const rowsData = [
+                    {
+                        name: '🏠 Acheter',
+                        color: '#2563eb',
+                        housing: `${fmtEuro(first.buyHousing)}/m`,
+                        etf: `${fmtEuro(first.buyEtfMonthly)}/m`,
+                        rav: `${fmtEuro(first.buyRavLibre)}/m`,
+                        etfFinal: fmtEuro(last.buyEtfNet),
+                        nw: fmtEuro(last.buyNetWorth),
+                        pros: [
+                            'Constitution d\'un capital immobilier tangible',
+                            loanEndYear > 0 ? `Plus de mensualité à partir de ${CURRENT_YEAR + loanEndYear}` : 'Zéro crédit dès aujourd\'hui',
+                        ],
+                        cons: [
+                            `Frais perdus notaire + travaux : ${fmtEuro(notaryFees + params.initialWorks)}`,
+                            loanTotalCost > 0 ? `Intérêts + assurance crédit : ${fmtEuro(loanTotalCost)}` : 'Apport immobilisé dans le bien',
+                        ],
+                    },
+                    {
+                        name: '🔑 Louer + ETF',
+                        color: '#059669',
+                        housing: `${fmtEuro(first.rentHousing)}/m`,
+                        etf: `${fmtEuro(first.rentEtfMonthly)}/m`,
+                        rav: `${fmtEuro(first.rentRavLibre)}/m`,
+                        etfFinal: fmtEuro(last.rentEtfNet),
+                        nw: fmtEuro(last.rentNetWorth),
+                        pros: [
+                            'Liquidité et flexibilité géographique totales',
+                            params.investInitialInRent ? '100 % de l\'apport travaille dès l\'An 0' : 'Zéro taxe foncière ni gros travaux',
+                        ],
+                        cons: [
+                            'Loyer à payer toute la vie',
+                            `Capital exposé à la volatilité des marchés (${params.etfRate}%/an estimé)`,
+                        ],
+                    },
+                ];
+                tbody.innerHTML = rowsData.map((d) => `
+          <tr class="hover:bg-slate-50/70 transition align-top">
+            <td class="py-3 pr-3 font-bold text-slate-900 whitespace-nowrap"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${d.color}"></span>${d.name}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap text-xs">${d.housing}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap text-xs text-blue-700 font-medium">${d.etf}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap font-semibold text-emerald-700">${d.rav}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap font-semibold text-slate-800">${d.etfFinal}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap font-extrabold text-slate-900">${d.nw}</td>
+            <td class="py-3 pl-3 text-xs space-y-0.5 min-w-[220px]">
+              ${d.pros.map((p) => `<div class="text-emerald-800">✓ ${p}</div>`).join('')}
+              ${d.cons.map((c) => `<div class="text-amber-800">• ${c}</div>`).join('')}
+            </td>
+          </tr>
+        `).join('');
+            }
+
+            function renderBuyRentAnnualTable(brRes) {
+                const tbody = document.getElementById('br-annual-tbody');
+                if (!tbody) return;
+                tbody.innerHTML = brRes.rows.map((r) => {
+                    const isLoanEnd = brRes.loanEndYear > 0 && r.year === brRes.loanEndYear;
+                    const isBE = brRes.breakevenYear !== null && r.year === brRes.breakevenYear;
+                    const cls = isLoanEnd ? 'bg-blue-50/70 font-medium' : (isBE ? 'bg-amber-50/70 font-medium' : 'hover:bg-slate-50');
+                    const tag = isLoanEnd ? ' 🔑' : (isBE ? ' ⚖️' : '');
+                    return `
+            <tr class="${cls}">
+              <td class="py-2 pr-2 font-semibold text-slate-800 whitespace-nowrap">An ${r.year} (${r.calYear})${tag}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${fmtEuro(r.income)}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${fmtEuro(r.buyHousing)} / ${fmtEuro(r.rentHousing)}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${fmtEuro(r.buyRavBrut)} / ${fmtEuro(r.rentRavBrut)}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap text-blue-700">${fmtEuro(r.buyEtfMonthly)} / ${fmtEuro(r.rentEtfMonthly)}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap font-semibold">${fmtEuro(r.buyRavLibre)} / ${fmtEuro(r.rentRavLibre)}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${fmtEuro(r.buyEtfNet)} / ${fmtEuro(r.rentEtfNet)}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${fmtEuro(r.immoNet)}</td>
+              <td class="py-2 pl-2 text-right whitespace-nowrap font-bold">${fmtEuro(r.buyNetWorth)} / ${fmtEuro(r.rentNetWorth)}</td>
+            </tr>
+          `;
+                }).join('');
+            }
+
+            function syncBuyRentUIControls() {
+                const br = state.buyRent;
+                document.querySelectorAll('.br-etf-mode-btn').forEach((btn) => {
+                    const isAct = btn.getAttribute('data-br-etf-mode') === br.etfSavingsMode;
+                    btn.classList.toggle('bg-white', isAct);
+                    btn.classList.toggle('text-slate-900', isAct);
+                    btn.classList.toggle('shadow-sm', isAct);
+                    btn.classList.toggle('text-slate-600', !isAct);
+                });
+                const fWrap = document.getElementById('br-etf-fixed-wrap');
+                const pWrap = document.getElementById('br-etf-pct-wrap');
+                if (fWrap) fWrap.classList.toggle('hidden', br.etfSavingsMode !== 'fixed');
+                if (pWrap) pWrap.classList.toggle('hidden', br.etfSavingsMode !== 'pct');
+
+                document.querySelectorAll('.br-chart-tab').forEach((t) => {
+                    const isAct = t.getAttribute('data-br-metric') === br.activeChartMetric;
+                    t.classList.toggle('bg-white', isAct);
+                    t.classList.toggle('text-slate-900', isAct);
+                    t.classList.toggle('shadow-sm', isAct);
+                    t.classList.toggle('text-slate-600', !isAct);
+                });
+
+                document.querySelectorAll('.br-scale-mode-btn').forEach((b) => {
+                    const isAct = b.getAttribute('data-br-scale') === br.chartScaleMode;
+                    b.classList.toggle('bg-white', isAct);
+                    b.classList.toggle('text-slate-900', isAct);
+                    b.classList.toggle('shadow-sm', isAct);
+                    b.classList.toggle('text-slate-600', !isAct);
+                });
+            }
+
+            function syncBuyRentInputsFromState() {
+                const br = state.buyRent;
+                const fields = [
+                    'income', 'incomeGrowthRate', 'livingCosts', 'initialSavings', 'horizon',
+                    'buyPrice', 'notaryRate', 'initialWorks', 'downPayment', 'loanRate', 'insRate', 'loanDuration',
+                    'ownerCharges', 'immoRate', 'rent', 'rentGrowthRate', 'etfRate', 'etfTaxRate',
+                    'etfFixedMonthly', 'etfPctMonthly',
+                ];
+                fields.forEach((f) => {
+                    const el = document.getElementById('br-' + f);
+                    if (el) el.value = br[f];
+                });
+                const rng = document.getElementById('br-etfFixedMonthlyRange');
+                if (rng) rng.value = Math.min(2500, br.etfFixedMonthly || 0);
+                const cbDiff = document.getElementById('br-investRentDiff');
+                if (cbDiff) cbDiff.checked = Boolean(br.investRentDiff);
+                const cbInit = document.getElementById('br-investInitialInRent');
+                if (cbInit) cbInit.checked = Boolean(br.investInitialInRent);
+                const hLbl = document.getElementById('br-val-horizon');
+                if (hLbl) hLbl.textContent = `${br.horizon} ans`;
+                const pLbl = document.getElementById('br-val-etfPctMonthly');
+                if (pLbl) pLbl.textContent = `${br.etfPctMonthly} %`;
+                syncBuyRentUIControls();
+            }
+
+            function recalculateBuyRent() {
+                lastBrResult = simulateBuyVsRent(state.buyRent);
+                renderBuyRentVerdictAndKPIs(lastBrResult);
+                renderBuyRentChart(lastBrResult);
+                renderBuyRentComparisonTable(lastBrResult);
+                renderBuyRentAnnualTable(lastBrResult);
+            }
+
+            function syncAllUI() {
+                syncMainTabUI();
+                syncInputsFromState();
+                syncT1SavingsModeUI();
+                syncChartTabUI();
+                syncScaleModeUI();
+                renderRentalsUI();
+                recalculateAll(true);
+                syncBuyRentInputsFromState();
+                recalculateBuyRent();
+                renderHistoryList();
             }
 
             // ==================== ORCHESTRATION ====================
@@ -2472,12 +3836,14 @@
                     'incomeNow', 'incomeRetire', 'livingCosts', 'child1Cost', 'child2Cost',
                     'horizon', 'child1Year', 'child2Year', 'retireYear', 'deferredYear',
                     'loanRate', 'insRate', 'notaryRate', 'savingsRate', 'immoRate',
-                    'savingsSharePct', 'rentInflationRate',
+                    'savingsSharePct', 'savingsFixedMonthly', 'rentInflationRate',
                 ];
                 numericFields.forEach((f) => {
                     const el = document.getElementById('in-' + f);
                     if (el) el.value = state[f];
                 });
+                const rngFixed = document.getElementById('in-savingsFixedMonthlyRange');
+                if (rngFixed) rngFixed.value = Math.min(2500, state.savingsFixedMonthly || 0);
 
                 document.getElementById('ref-tripCost').value = state.tripCost;
                 document.getElementById('ref-sunHouseCost').value = state.sunHouseCost;
@@ -2507,24 +3873,72 @@
                     });
                 });
 
-                // Inputs principaux
+                // Navigation principale (2 grands onglets)
+                document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.activeMainTab = btn.getAttribute('data-main-tab') === 'buy_or_rent' ? 'buy_or_rent' : 'sell_or_stay';
+                        saveState();
+                        syncMainTabUI();
+                        if (state.activeMainTab === 'buy_or_rent') {
+                            recalculateBuyRent();
+                        } else {
+                            recalculateAll(false);
+                        }
+                    });
+                });
+
+                // Inputs principaux Onglet 1
                 const numericFields = [
                     'houseValue', 'currentCRD', 'currentPayment', 'currentLoanYears', 'currentCharges', 'currentWorks',
                     'incomeNow', 'incomeRetire', 'livingCosts', 'child1Cost', 'child2Cost',
                     'horizon', 'child1Year', 'child2Year', 'retireYear', 'deferredYear',
                     'loanRate', 'insRate', 'notaryRate', 'savingsRate', 'immoRate',
-                    'savingsSharePct', 'rentInflationRate',
+                    'savingsSharePct', 'savingsFixedMonthly', 'rentInflationRate',
                 ];
                 numericFields.forEach((f) => {
                     const el = document.getElementById('in-' + f);
                     if (!el) return;
                     el.addEventListener('input', (e) => {
                         state[f] = parseFloat(e.target.value) || 0;
+                        if (f === 'savingsFixedMonthly') {
+                            const rng = document.getElementById('in-savingsFixedMonthlyRange');
+                            if (rng) rng.value = Math.min(2500, state.savingsFixedMonthly || 0);
+                        }
                         updateRangeLabels();
                         saveState();
                         recalculateAll(f === 'deferredYear');
                     });
                 });
+
+                // Onglet 1 : mode épargne % vs montant fixe €/mois
+                document.querySelectorAll('.t1-savings-mode-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.savingsMode = btn.getAttribute('data-savings-mode') === 'fixed' ? 'fixed' : 'pct';
+                        syncT1SavingsModeUI();
+                        saveState();
+                        recalculateAll(false);
+                    });
+                });
+                const t1FixedRange = document.getElementById('in-savingsFixedMonthlyRange');
+                if (t1FixedRange) {
+                    t1FixedRange.addEventListener('input', (e) => {
+                        const val = Math.max(0, parseFloat(e.target.value) || 0);
+                        state.savingsFixedMonthly = val;
+                        const inp = document.getElementById('in-savingsFixedMonthly');
+                        if (inp) inp.value = val;
+                        saveState();
+                        recalculateAll(false);
+                    });
+                }
+                const cbShowBrut = document.getElementById('in-showBrutOnChart');
+                if (cbShowBrut) {
+                    cbShowBrut.addEventListener('change', (e) => {
+                        state.showBrutOnChart = e.target.checked;
+                        saveState();
+                        const checkedResults = Object.values(lastResults).filter((r) => r.scenario.checked);
+                        renderChart(checkedResults);
+                    });
+                }
 
                 // Boutons rapides notaire
                 document.getElementById('btn-notaire-ancien').addEventListener('click', () => {
@@ -2646,18 +4060,150 @@
                     });
                 }
 
-                // Historique localStorage
+                // Historique localStorage (Onglet 1 & Onglet 2 partagés)
                 const btnSaveHistory = document.getElementById('btn-save-history');
                 if (btnSaveHistory) {
-                    btnSaveHistory.addEventListener('click', saveCurrentToHistory);
+                    btnSaveHistory.addEventListener('click', () => saveCurrentToHistory('sell_or_stay'));
                 }
                 const historyNameInput = document.getElementById('history-name-input');
                 if (historyNameInput) {
                     historyNameInput.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter') {
                             e.preventDefault();
-                            saveCurrentToHistory();
+                            saveCurrentToHistory('sell_or_stay');
                         }
+                    });
+                }
+                const brBtnSaveHistory = document.getElementById('br-btn-save-history');
+                if (brBtnSaveHistory) {
+                    brBtnSaveHistory.addEventListener('click', () => saveCurrentToHistory('buy_or_rent'));
+                }
+                const brHistoryNameInput = document.getElementById('br-history-name-input');
+                if (brHistoryNameInput) {
+                    brHistoryNameInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            saveCurrentToHistory('buy_or_rent');
+                        }
+                    });
+                }
+
+                // Événements Onglet 2 : Acheter ou Louer (+ ETF)
+                const brFields = [
+                    'income', 'incomeGrowthRate', 'livingCosts', 'initialSavings', 'horizon',
+                    'buyPrice', 'notaryRate', 'initialWorks', 'downPayment', 'loanRate', 'insRate', 'loanDuration',
+                    'ownerCharges', 'immoRate', 'rent', 'rentGrowthRate', 'etfRate', 'etfTaxRate',
+                    'etfFixedMonthly', 'etfPctMonthly',
+                ];
+                brFields.forEach((f) => {
+                    const el = document.getElementById('br-' + f);
+                    if (!el) return;
+                    el.addEventListener('input', (e) => {
+                        state.buyRent[f] = Math.max(f === 'immoRate' ? -5 : 0, parseFloat(e.target.value) || 0);
+                        if (f === 'etfFixedMonthly') {
+                            const rng = document.getElementById('br-etfFixedMonthlyRange');
+                            if (rng) rng.value = Math.min(2500, state.buyRent.etfFixedMonthly || 0);
+                        }
+                        if (f === 'horizon') {
+                            const hLbl = document.getElementById('br-val-horizon');
+                            if (hLbl) hLbl.textContent = `${state.buyRent.horizon} ans`;
+                        }
+                        if (f === 'etfPctMonthly') {
+                            const pLbl = document.getElementById('br-val-etfPctMonthly');
+                            if (pLbl) pLbl.textContent = `${state.buyRent.etfPctMonthly} %`;
+                        }
+                        saveState();
+                        recalculateBuyRent();
+                    });
+                });
+                const brFixedRng = document.getElementById('br-etfFixedMonthlyRange');
+                if (brFixedRng) {
+                    brFixedRng.addEventListener('input', (e) => {
+                        const v = Math.max(0, parseFloat(e.target.value) || 0);
+                        state.buyRent.etfFixedMonthly = v;
+                        const inp = document.getElementById('br-etfFixedMonthly');
+                        if (inp) inp.value = v;
+                        saveState();
+                        recalculateBuyRent();
+                    });
+                }
+                const brAncien = document.getElementById('br-btn-notaire-ancien');
+                if (brAncien) brAncien.addEventListener('click', () => {
+                    state.buyRent.notaryRate = 7.5;
+                    document.getElementById('br-notaryRate').value = 7.5;
+                    saveState();
+                    recalculateBuyRent();
+                });
+                const brNeuf = document.getElementById('br-btn-notaire-neuf');
+                if (brNeuf) brNeuf.addEventListener('click', () => {
+                    state.buyRent.notaryRate = 2.5;
+                    document.getElementById('br-notaryRate').value = 2.5;
+                    saveState();
+                    recalculateBuyRent();
+                });
+                document.querySelectorAll('.br-etf-mode-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.buyRent.etfSavingsMode = btn.getAttribute('data-br-etf-mode') === 'pct' ? 'pct' : 'fixed';
+                        syncBuyRentUIControls();
+                        saveState();
+                        recalculateBuyRent();
+                    });
+                });
+                const brCbDiff = document.getElementById('br-investRentDiff');
+                if (brCbDiff) brCbDiff.addEventListener('change', (e) => {
+                    state.buyRent.investRentDiff = e.target.checked;
+                    saveState();
+                    recalculateBuyRent();
+                });
+                const brCbInit = document.getElementById('br-investInitialInRent');
+                if (brCbInit) brCbInit.addEventListener('change', (e) => {
+                    state.buyRent.investInitialInRent = e.target.checked;
+                    saveState();
+                    recalculateBuyRent();
+                });
+                document.querySelectorAll('.br-chart-tab').forEach((tab) => {
+                    tab.addEventListener('click', () => {
+                        state.buyRent.activeChartMetric = tab.getAttribute('data-br-metric');
+                        syncBuyRentUIControls();
+                        saveState();
+                        if (lastBrResult) renderBuyRentChart(lastBrResult);
+                    });
+                });
+                document.querySelectorAll('.br-scale-mode-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.buyRent.chartScaleMode = btn.getAttribute('data-br-scale') === 'auto' ? 'auto' : 'fixed';
+                        syncBuyRentUIControls();
+                        saveState();
+                        if (lastBrResult) renderBuyRentChart(lastBrResult);
+                    });
+                });
+                const brHelpBtn = document.getElementById('br-btn-toggle-living-help');
+                const brHelpPanel = document.getElementById('br-living-costs-help');
+                if (brHelpBtn && brHelpPanel) {
+                    brHelpBtn.addEventListener('click', () => brHelpPanel.classList.toggle('hidden'));
+                }
+                const brCalcInputs = document.querySelectorAll('.br-living-calc-input');
+                const brCalcSum = () => {
+                    let s = 0;
+                    brCalcInputs.forEach((inp) => { s += Math.max(0, parseFloat(inp.value) || 0); });
+                    return Math.round(s);
+                };
+                const brCalcTotalEl = document.getElementById('br-calc-living-total');
+                brCalcInputs.forEach((inp) => {
+                    inp.addEventListener('input', () => {
+                        if (brCalcTotalEl) brCalcTotalEl.textContent = fmtEuro(brCalcSum());
+                    });
+                });
+                const brApplyTotal = document.getElementById('br-btn-apply-living-total');
+                if (brApplyTotal) {
+                    brApplyTotal.addEventListener('click', () => {
+                        const tot = brCalcSum();
+                        state.buyRent.livingCosts = tot;
+                        const inp = document.getElementById('br-livingCosts');
+                        if (inp) inp.value = tot;
+                        saveState();
+                        recalculateBuyRent();
+                        showToast(`Dépenses courantes appliquées : ${fmtEuro(tot)}/mois`, 'success');
                     });
                 }
 
@@ -2683,11 +4229,7 @@
                             const parsed = JSON.parse(ev.target.result);
                             state = mergeStateWithDefaults(parsed);
                             saveState();
-                            syncInputsFromState();
-                            syncChartTabUI();
-                            syncScaleModeUI();
-                            renderRentalsUI();
-                            recalculateAll(true);
+                            syncAllUI();
                             showToast('Fichier chargé avec succès !', 'success');
                         } catch (err) {
                             showToast('Fichier JSON invalide.', 'error');
@@ -2697,33 +4239,46 @@
                     e.target.value = '';
                 });
 
-                // Exporter CSV
+                // Exporter CSV (compatible Onglet 1 & Onglet 2)
                 document.getElementById('btn-export-csv').addEventListener('click', () => {
-                    const res = lastResults[state.activeScenarioId];
-                    if (!res) return;
-                    const headers = ['Annee', 'Calendrier', 'Evenements', 'Revenus_Mois', 'Revenus_Locatifs_Mois', 'Logement_Mois', 'Enfants_Mois', 'Reste_a_Vivre_Mois', 'Cash_Cumule', 'Valeur_Bien', 'Dette_Restante', 'Patrimoine_Net'];
-                    const lines = [headers.join(';')];
-                    res.rows.forEach((r) => {
-                        lines.push([
-                            r.year,
-                            r.calYear,
-                            `"${r.events.join(' / ')}"`,
-                            Math.round(r.income),
-                            Math.round(r.rentalIncome || 0),
-                            Math.round(r.housing),
-                            Math.round(r.children),
-                            Math.round(r.resteAVivre),
-                            Math.round(r.cash),
-                            Math.round(r.houseValue),
-                            Math.round(r.debt),
-                            Math.round(r.netWorth),
-                        ].join(';'));
-                    });
+                    let headers, lines, filename;
+                    if (state.activeMainTab === 'buy_or_rent' && lastBrResult) {
+                        headers = ['Annee', 'Calendrier', 'Revenus_Mois', 'Logement_Achat_Mois', 'Logement_Location_Mois', 'Brut_Achat_Mois', 'Brut_Location_Mois', 'ETF_Achat_Mois', 'ETF_Location_Mois', 'Libre_Achat_Mois', 'Libre_Location_Mois', 'ETF_Capital_Achat', 'ETF_Capital_Location', 'Immo_Net_Achat', 'Patrimoine_Net_Achat', 'Patrimoine_Net_Location'];
+                        lines = [headers.join(';')];
+                        lastBrResult.rows.forEach((r) => {
+                            lines.push([
+                                r.year, r.calYear, Math.round(r.income),
+                                Math.round(r.buyHousing), Math.round(r.rentHousing),
+                                Math.round(r.buyRavBrut), Math.round(r.rentRavBrut),
+                                Math.round(r.buyEtfMonthly), Math.round(r.rentEtfMonthly),
+                                Math.round(r.buyRavLibre), Math.round(r.rentRavLibre),
+                                Math.round(r.buyEtfNet), Math.round(r.rentEtfNet),
+                                Math.round(r.immoNet), Math.round(r.buyNetWorth), Math.round(r.rentNetWorth),
+                            ].join(';'));
+                        });
+                        filename = `acheter-ou-louer-etf-${CURRENT_YEAR}.csv`;
+                    } else {
+                        const res = lastResults[state.activeScenarioId];
+                        if (!res) return;
+                        headers = ['Annee', 'Calendrier', 'Evenements', 'Revenus_Mois', 'Revenus_Locatifs_Mois', 'Logement_Mois', 'Enfants_Mois', 'Reste_a_Vivre_Brut_Mois', 'Epargne_Mois', 'Reste_Libre_Mois', 'Epargne_Cumulee', 'Valeur_Bien', 'Dette_Restante', 'Patrimoine_Net'];
+                        lines = [headers.join(';')];
+                        res.rows.forEach((r) => {
+                            lines.push([
+                                r.year, r.calYear, `"${r.events.join(' / ')}"`,
+                                Math.round(r.income), Math.round(r.rentalIncome || 0),
+                                Math.round(r.housing), Math.round(r.children),
+                                Math.round(r.resteAVivreBrut), Math.round(r.epargneMois),
+                                Math.round(r.resteAVivre), Math.round(r.cash),
+                                Math.round(r.houseValue), Math.round(r.debt), Math.round(r.netWorth),
+                            ].join(';'));
+                        });
+                        filename = `tableau-${res.scenario.id}-${CURRENT_YEAR}.csv`;
+                    }
                     const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = `tableau-${res.scenario.id}-${CURRENT_YEAR}.csv`;
+                    a.download = filename;
                     a.click();
                     URL.revokeObjectURL(url);
                     showToast('Tableau annuel exporté en .csv !', 'success');
@@ -2742,11 +4297,7 @@
                 document.getElementById('confirm-reset-btn').addEventListener('click', () => {
                     state = deepClone(DEFAULT_STATE);
                     saveState();
-                    syncInputsFromState();
-                    syncChartTabUI();
-                    syncScaleModeUI();
-                    renderRentalsUI();
-                    recalculateAll(true);
+                    syncAllUI();
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
                     showToast('Paramètres réinitialisés.', 'info');
@@ -2754,13 +4305,8 @@
             }
 
             // Lancement
-            syncInputsFromState();
-            syncChartTabUI();
-            syncScaleModeUI();
-            renderRentalsUI();
+            syncAllUI();
             initEvents();
-            recalculateAll(true);
-            renderHistoryList();
         })();
     </script>
 </body>
