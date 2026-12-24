@@ -268,8 +268,62 @@
                             &amp; enfants (€/mois)</label>
                         <input type="number" id="in-livingCosts" step="50" min="0"
                             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        <p class="text-[11px] text-slate-400 mt-1">Alimentation, voitures, assurances, santé, loisirs
-                            quotidiens.</p>
+                        <button type="button" id="btn-toggle-living-help"
+                            class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800 hover:underline transition">
+                            ℹ️ Que compter ici ? (calculateur rapide)
+                        </button>
+                        <div id="living-costs-help"
+                            class="hidden mt-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 space-y-2.5 text-[11px] text-slate-700 leading-snug">
+                            <div class="space-y-1">
+                                <p>
+                                    <strong class="text-emerald-800">✓ À inclure :</strong>
+                                    Alimentation/courses, Transports/auto/essence, Mutuelle/santé, Assurances auto/perso,
+                                    Abonnements/télécoms, Loisirs/vêtements, + impôt sur le revenu <em>uniquement si vos
+                                        revenus saisis sont avant impôt</em>.
+                                </p>
+                                <p>
+                                    <strong class="text-rose-700">✕ Déjà compté ailleurs (ne pas rajouter) :</strong>
+                                    Crédit maison, taxe foncière, eau/électricité/gaz, entretien maison, budget enfants.
+                                </p>
+                            </div>
+                            <div class="pt-2 border-t border-blue-200/70 space-y-2">
+                                <p class="font-semibold text-slate-800">Calculateur rapide (facultatif) :</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Alimentation / courses (€)</label>
+                                        <input type="number" id="calc-food" min="0" step="10" placeholder="0"
+                                            class="living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Auto / Transports (€)</label>
+                                        <input type="number" id="calc-transport" min="0" step="10" placeholder="0"
+                                            class="living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Assurances / Santé (€)</label>
+                                        <input type="number" id="calc-health" min="0" step="10" placeholder="0"
+                                            class="living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Abonnements / Divers (€)</label>
+                                        <input type="number" id="calc-subs" min="0" step="10" placeholder="0"
+                                            class="living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    </div>
+                                    <div class="col-span-2">
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Loisirs / Vacances (€)</label>
+                                        <input type="number" id="calc-leisure" min="0" step="10" placeholder="0"
+                                            class="living-calc-input w-full px-2 py-1 rounded-lg border border-blue-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <span class="font-bold text-slate-900">Total : <span id="calc-living-total">0 €</span>/m</span>
+                                    <button type="button" id="btn-apply-living-total"
+                                        class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 transition">
+                                        Appliquer le total
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="pt-1 border-t border-slate-100">
                         <p class="text-xs font-semibold text-slate-700 mb-2">Charges mensuelles enfants (jusqu'à leur
@@ -287,6 +341,23 @@
                                 <input type="number" id="in-child2Cost" step="50" min="0"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                             </div>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="in-hasRentals"
+                                class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+                            <span class="text-xs font-semibold text-slate-800">🏘️ Ajouter des revenus locatifs (optionnel)</span>
+                        </label>
+                        <div id="rentals-section" class="hidden space-y-2.5">
+                            <div id="rentals-summary"
+                                class="rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800">
+                            </div>
+                            <div id="rentals-list" class="space-y-2"></div>
+                            <button type="button" id="btn-add-rental"
+                                class="w-full px-3 py-1.5 rounded-xl border border-dashed border-slate-300 text-xs font-semibold text-slate-600 hover:text-blue-700 hover:border-blue-300 hover:bg-blue-50/50 transition">
+                                + Ajouter une location
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -639,22 +710,37 @@
             <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 class="text-base font-bold text-slate-900">Évolution comparée année par année</h2>
-                    <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
-                        <button type="button"
-                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
-                            data-metric="resteAVivre">
-                            📅 Reste à vivre / mois
-                        </button>
-                        <button type="button"
-                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
-                            data-metric="cash">
-                            💶 Cash disponible
-                        </button>
-                        <button type="button"
-                            class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
-                            data-metric="netWorth">
-                            🏛️ Patrimoine net (indicatif)
-                        </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+                            <button type="button"
+                                class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+                                data-metric="resteAVivre">
+                                📅 Reste à vivre / mois
+                            </button>
+                            <button type="button"
+                                class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-metric="cash">
+                                💶 Cash disponible
+                            </button>
+                            <button type="button"
+                                class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-metric="netWorth">
+                                🏛️ Patrimoine net (indicatif)
+                            </button>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1" role="group"
+                            aria-label="Échelle verticale">
+                            <button type="button"
+                                class="scale-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+                                data-scale="fixed">
+                                🔒 Échelle fixe
+                            </button>
+                            <button type="button"
+                                class="scale-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+                                data-scale="auto">
+                                🔎 Zoom auto
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="relative w-full h-[320px] sm:h-[360px]">
@@ -788,6 +874,11 @@
                 // Scénario actif & graphique affiché par défaut
                 activeScenarioId: 'sell_cheaper',
                 activeChartMetric: 'resteAVivre',
+                chartScaleMode: 'fixed',
+
+                // Revenus locatifs optionnels (Section 2)
+                hasRentals: false,
+                rentals: [],
 
                 // 5 Scénarios cochables & modulables
                 scenarios: {
@@ -883,6 +974,18 @@
                     merged.rentInflationRate = 0;
                     merged.schemaVersion = 2;
                 }
+                merged.chartScaleMode = (parsed && (parsed.chartScaleMode === 'auto' || parsed.chartScaleMode === 'fixed'))
+                    ? parsed.chartScaleMode
+                    : 'fixed';
+                merged.hasRentals = Boolean(parsed && parsed.hasRentals);
+                merged.rentals = Array.isArray(parsed && parsed.rentals)
+                    ? parsed.rentals.map((r, idx) => ({
+                        id: (r && typeof r.id === 'string' && r.id) ? r.id : `r-${idx}-${Date.now()}`,
+                        netRent: Math.max(0, Number(r && r.netRent) || 0),
+                        loanPayment: Math.max(0, Number(r && r.loanPayment) || 0),
+                        loanYears: Math.max(0, Number(r && r.loanYears) || 0),
+                    }))
+                    : [];
                 return merged;
             }
 
@@ -1008,6 +1111,8 @@
                         saveState();
                         syncInputsFromState();
                         syncChartTabUI();
+                        syncScaleModeUI();
+                        renderRentalsUI();
                         recalculateAll(true);
                         showToast(`Simulation « ${item.name} » chargée !`, 'success');
                     });
@@ -1069,6 +1174,125 @@
                     t.classList.toggle('shadow-sm', isActive);
                     t.classList.toggle('text-slate-600', !isActive);
                 });
+            }
+
+            function syncScaleModeUI() {
+                document.querySelectorAll('.scale-mode-btn').forEach((btn) => {
+                    const isActive = btn.getAttribute('data-scale') === (state.chartScaleMode || 'fixed');
+                    btn.classList.toggle('bg-white', isActive);
+                    btn.classList.toggle('text-slate-900', isActive);
+                    btn.classList.toggle('shadow-sm', isActive);
+                    btn.classList.toggle('text-slate-600', !isActive);
+                });
+            }
+
+            function getRentalNetIncome(year) {
+                if (!state.hasRentals || !Array.isArray(state.rentals) || state.rentals.length === 0) return 0;
+                return state.rentals.reduce((sum, r) => {
+                    const netRent = Math.max(0, Number(r.netRent) || 0);
+                    const loanPay = Math.max(0, Number(r.loanPayment) || 0);
+                    const loanYears = Math.max(0, Number(r.loanYears) || 0);
+                    const loanActive = loanPay > 0 && loanYears > 0 && (year === 0 || year <= loanYears);
+                    return sum + (netRent - (loanActive ? loanPay : 0));
+                }, 0);
+            }
+
+            function updateRentalsSummary() {
+                const summaryEl = document.getElementById('rentals-summary');
+                if (!summaryEl) return;
+                const nowNet = getRentalNetIncome(0);
+                const hasAnyLoan = state.rentals.some((r) => (r.loanPayment || 0) > 0 && (r.loanYears || 0) > 0);
+                const afterLoansNet = state.rentals.reduce((sum, r) => sum + Math.max(0, Number(r.netRent) || 0), 0);
+                if (hasAnyLoan) {
+                    summaryEl.textContent = `Impact net actuel : ${fmtEuro(nowNet, true)}/mois · Après fin des crédits locatifs : ${fmtEuro(afterLoansNet, true)}/mois`;
+                } else {
+                    summaryEl.textContent = `Revenu locatif net ajouté aux revenus : ${fmtEuro(nowNet, true)}/mois (avant & après retraite)`;
+                }
+            }
+
+            function renderRentalsUI() {
+                const cb = document.getElementById('in-hasRentals');
+                const section = document.getElementById('rentals-section');
+                const listEl = document.getElementById('rentals-list');
+                if (!cb || !section || !listEl) return;
+
+                cb.checked = Boolean(state.hasRentals);
+                section.classList.toggle('hidden', !state.hasRentals);
+                listEl.innerHTML = '';
+
+                if (!state.hasRentals) return;
+
+                state.rentals.forEach((rental, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2';
+
+                    const header = document.createElement('div');
+                    header.className = 'flex items-center justify-between gap-2';
+                    const title = document.createElement('span');
+                    title.className = 'text-[11px] font-bold text-slate-700';
+                    title.textContent = `Bien locatif #${idx + 1}`;
+                    header.appendChild(title);
+
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.className = 'text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition';
+                    rmBtn.textContent = 'Supprimer';
+                    rmBtn.addEventListener('click', () => {
+                        state.rentals = state.rentals.filter((r) => r.id !== rental.id);
+                        if (state.rentals.length === 0) {
+                            state.hasRentals = false;
+                        }
+                        saveState();
+                        renderRentalsUI();
+                        recalculateAll(false);
+                    });
+                    header.appendChild(rmBtn);
+                    card.appendChild(header);
+
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-2 gap-2';
+
+                    const fields = [
+                        { key: 'netRent', label: 'Loyer net mensuel (€/mois)', hint: 'loyer encaissé − charges − impôts', step: 50, colSpan: true },
+                        { key: 'loanPayment', label: 'Mensualité crédit locatif (€/m)', hint: '0 si déjà payé', step: 50, colSpan: false },
+                        { key: 'loanYears', label: 'Années restantes crédit', hint: 'arrêt auto à échéance', step: 1, colSpan: false },
+                    ];
+
+                    fields.forEach((f) => {
+                        const wrap = document.createElement('div');
+                        if (f.colSpan) wrap.className = 'col-span-2';
+                        const lbl = document.createElement('label');
+                        lbl.className = 'block text-[10px] font-semibold text-slate-600 mb-0.5';
+                        lbl.textContent = f.label;
+                        const inp = document.createElement('input');
+                        inp.type = 'number';
+                        inp.min = '0';
+                        inp.step = String(f.step);
+                        if (f.key === 'loanYears') inp.max = '40';
+                        inp.value = String(rental[f.key] || 0);
+                        inp.className = 'w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500';
+                        inp.addEventListener('input', (e) => {
+                            const target = state.rentals.find((r) => r.id === rental.id);
+                            if (!target) return;
+                            target[f.key] = Math.max(0, parseFloat(e.target.value) || 0);
+                            saveState();
+                            updateRentalsSummary();
+                            recalculateAll(false);
+                        });
+                        const hint = document.createElement('span');
+                        hint.className = 'block text-[10px] text-slate-400 mt-0.5';
+                        hint.textContent = f.hint;
+                        wrap.appendChild(lbl);
+                        wrap.appendChild(inp);
+                        wrap.appendChild(hint);
+                        grid.appendChild(wrap);
+                    });
+
+                    card.appendChild(grid);
+                    listEl.appendChild(card);
+                });
+
+                updateRentalsSummary();
             }
 
             function fmtEuro(val, signed = false) {
@@ -1279,7 +1503,9 @@
                     ? ((state.currentCRD > 0 && state.currentLoanYears > 0) ? state.currentPayment : 0) + state.currentCharges
                     : (sc.id === 'sell_rent' ? sc.rent : newLoanMonthly + sc.charges);
                 const children0 = (state.child1Year > 0 ? state.child1Cost : 0) + (state.child2Year > 0 ? state.child2Cost : 0);
-                const rav0 = state.incomeNow - housing0 - children0 - state.livingCosts;
+                const rentalIncome0 = getRentalNetIncome(0);
+                const income0 = state.incomeNow + rentalIncome0;
+                const rav0 = income0 - housing0 - children0 - state.livingCosts;
                 const events0 = sc.id.startsWith('sell_') ? ['Vente initiale'] : ['Départ'];
                 if ((sc.id === 'sell_cheaper' || sc.id === 'sell_pricier') && newLoanPrincipal <= 0) {
                     events0.push('🔑 Payée immédiatement');
@@ -1289,7 +1515,8 @@
                     year: 0,
                     calYear: CURRENT_YEAR,
                     events: events0,
-                    income: state.incomeNow,
+                    income: income0,
+                    rentalIncome: rentalIncome0,
                     housing: housing0,
                     children: children0,
                     resteAVivre: rav0,
@@ -1306,10 +1533,15 @@
                     if (y === state.child1Year) events.push('🎓 Départ Enf. 1');
                     if (y === state.child2Year) events.push('✈️ Départ Enf. 2');
                     if (y === state.retireYear) events.push('🌴 Retraite');
+                    if (state.hasRentals && Array.isArray(state.rentals) &&
+                        state.rentals.some((r) => (Number(r.loanPayment) || 0) > 0 && (Number(r.loanYears) || 0) === y)) {
+                        events.push('🏘️ Fin crédit locatif');
+                    }
 
                     // Étape A : Flux de l'année y (AVANT toute vente différée en fin d'année y)
                     const isRetired = y >= state.retireYear;
-                    const income = isRetired ? state.incomeRetire : state.incomeNow;
+                    const rentalIncome = getRentalNetIncome(y);
+                    const income = (isRetired ? state.incomeRetire : state.incomeNow) + rentalIncome;
                     const children = (y <= state.child1Year ? state.child1Cost : 0) +
                         (y <= state.child2Year ? state.child2Cost : 0);
 
@@ -1446,6 +1678,7 @@
                         calYear: CURRENT_YEAR + y,
                         events,
                         income,
+                        rentalIncome,
                         housing,
                         children,
                         resteAVivre,
@@ -1870,17 +2103,84 @@
                         : `Le cash libéré couvre ${fmtEuro(cashBase)} sur ${fmtEuro(sunCost)} (reste ${fmtEuro(sunCost - cashBase)} à financer autrement).`;
             }
 
-            // Plugin Chart.js pour tracer les lignes verticales des jalons
+            function computeChartYBounds(metric, checkedResults, scaleMode) {
+                if (scaleMode !== 'fixed' || !checkedResults || checkedResults.length === 0) return {};
+                let dataMin = Infinity;
+                let dataMax = -Infinity;
+                checkedResults.forEach((r) => {
+                    r.rows.forEach((row) => {
+                        const v = Math.round(row[metric]);
+                        if (v < dataMin) dataMin = v;
+                        if (v > dataMax) dataMax = v;
+                    });
+                });
+                if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax)) return {};
+
+                if (metric === 'resteAVivre') {
+                    const min = dataMin < -1500 ? Math.floor(dataMin / 1000) * 1000 : -1500;
+                    const max = dataMax > 5000 ? Math.ceil(dataMax / 1000) * 1000 : 5000;
+                    return { min, max, stepSize: 500 };
+                }
+                if (metric === 'cash') {
+                    const min = dataMin < -50000 ? Math.floor(dataMin / 100000) * 100000 : -50000;
+                    const max = dataMax > 300000 ? Math.ceil(dataMax / 100000) * 100000 : 300000;
+                    return { min, max, stepSize: 50000 };
+                }
+                if (metric === 'netWorth') {
+                    const min = dataMin < 0 ? Math.floor(dataMin / 100000) * 100000 : 0;
+                    const max = dataMax > 600000 ? Math.ceil(dataMax / 100000) * 100000 : 600000;
+                    return { min, max, stepSize: 100000 };
+                }
+                return {};
+            }
+
+            function assignMilestoneLanes(milestones, horizon, getXPos) {
+                const filtered = milestones
+                    .filter((m) => m.year >= 0 && m.year <= horizon)
+                    .sort((a, b) => a.year - b.year);
+                const laneLastYear = [];
+                const laneLastX = [];
+
+                return filtered.map((m) => {
+                    const xVal = getXPos ? getXPos(m.year) : null;
+                    let lane = 0;
+                    while (lane < laneLastYear.length) {
+                        const farByYear = (m.year - laneLastYear[lane]) > 2;
+                        const farByPx = xVal === null || (xVal - laneLastX[lane]) >= 96;
+                        if (farByYear && farByPx) break;
+                        lane++;
+                    }
+                    laneLastYear[lane] = m.year;
+                    if (xVal !== null) laneLastX[lane] = xVal;
+                    return Object.assign({}, m, { lane });
+                });
+            }
+
+            // Plugin Chart.js pour tracer la ligne 0 € et les lignes verticales des jalons (anti-chevauchement)
             const milestonePlugin = {
                 id: 'milestoneLines',
+                beforeDatasetsDraw(chart) {
+                    const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+                    if (!y || y.min > 0 || y.max < 0) return;
+                    const yZero = y.getPixelForValue(0);
+                    if (yZero < top - 1 || yZero > bottom + 1) return;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(220, 38, 38, 0.58)';
+                    ctx.lineWidth = 1.6;
+                    ctx.moveTo(left, yZero);
+                    ctx.lineTo(right, yZero);
+                    ctx.stroke();
+                    ctx.restore();
+                },
                 afterDraw(chart) {
-                    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+                    const { ctx, chartArea: { left, right, top, bottom }, scales: { x } } = chart;
                     const milestones = [];
                     if (state.child1Year > 0 && state.child1Cost > 0) {
-                        milestones.push({ year: state.child1Year, label: 'Enf. 1', color: '#94a3b8' });
+                        milestones.push({ year: state.child1Year, label: 'Enf. 1', color: '#64748b' });
                     }
                     if (state.child2Year > 0 && state.child2Cost > 0) {
-                        milestones.push({ year: state.child2Year, label: 'Enf. 2', color: '#94a3b8' });
+                        milestones.push({ year: state.child2Year, label: 'Enf. 2', color: '#64748b' });
                     }
                     milestones.push({ year: state.retireYear, label: '🌴 Retraite', color: '#059669' });
 
@@ -1888,7 +2188,7 @@
                         milestones.push({ year: state.deferredYear, label: 'Vente diff.', color: '#2563eb' });
                     }
 
-                    // 🔑 Fin maison à payer — Statu Quo
+                    // 🔑 Fin crédit Statu Quo
                     if (state.scenarios.stay.checked && state.currentCRD > 0 && state.currentLoanYears > 0) {
                         milestones.push({
                             year: state.currentLoanYears,
@@ -1897,20 +2197,53 @@
                         });
                     }
 
-                    // 🔑 Fin maison à payer — scénario sélectionné (si différente du Statu Quo)
-                    const activeRes = lastResults[state.activeScenarioId];
-                    if (activeRes && activeRes.loanEndYear !== null && activeRes.loanEndYear > 0 &&
-                        !(state.scenarios.stay.checked && activeRes.loanEndYear === state.currentLoanYears)) {
+                    // 🔑 Fin crédit rachat — Vendre → Plus cher (avec ré-emprunt)
+                    const pricierRes = lastResults['sell_pricier'];
+                    const hasPricierLoanMarker = Boolean(
+                        state.scenarios.sell_pricier.checked &&
+                        pricierRes &&
+                        pricierRes.newLoanPrincipal > 0 &&
+                        pricierRes.loanEndYear > 0
+                    );
+                    if (hasPricierLoanMarker) {
                         milestones.push({
-                            year: activeRes.loanEndYear,
-                            label: '🔑 Fin maison à payer',
-                            color: activeRes.scenario.color,
+                            year: pricierRes.loanEndYear,
+                            label: '🔑 Fin crédit rachat',
+                            color: '#d97706',
                         });
                     }
 
+                    // 🔑 Fin crédit rachat — Rester puis vendre (si ré-emprunt)
+                    const deferredRes = lastResults['deferred'];
+                    if (state.scenarios.deferred.checked &&
+                        deferredRes &&
+                        deferredRes.newLoanPrincipal > 0 &&
+                        deferredRes.loanEndYear > 0) {
+                        milestones.push({
+                            year: deferredRes.loanEndYear,
+                            label: hasPricierLoanMarker ? '🔑 Fin crédit rachat (diff.)' : '🔑 Fin crédit rachat',
+                            color: '#2563eb',
+                        });
+                    }
+
+                    // 🔑 Fin crédit rachat — Vendre → Moins cher (si l'utilisateur a mis un ré-emprunt)
+                    const cheaperRes = lastResults['sell_cheaper'];
+                    if (state.scenarios.sell_cheaper.checked &&
+                        cheaperRes &&
+                        cheaperRes.newLoanPrincipal > 0 &&
+                        cheaperRes.loanEndYear > 0 &&
+                        !(hasPricierLoanMarker && cheaperRes.loanEndYear === pricierRes.loanEndYear)) {
+                        milestones.push({
+                            year: cheaperRes.loanEndYear,
+                            label: '🔑 Fin crédit rachat',
+                            color: '#059669',
+                        });
+                    }
+
+                    const placed = assignMilestoneLanes(milestones, state.horizon, (yr) => x.getPixelForValue(yr));
+
                     ctx.save();
-                    milestones.forEach((m, idx) => {
-                        if (m.year < 0 || m.year > state.horizon) return;
+                    placed.forEach((m) => {
                         const xPos = x.getPixelForValue(m.year);
                         ctx.beginPath();
                         ctx.setLineDash([4, 4]);
@@ -1921,11 +2254,20 @@
                         ctx.stroke();
 
                         ctx.setLineDash([]);
-                        ctx.fillStyle = m.color;
                         ctx.font = '600 10px Inter, sans-serif';
                         ctx.textAlign = 'center';
-                        const yOffset = top + 11 + (idx % 3) * 12;
-                        ctx.fillText(m.label, xPos, yOffset);
+                        ctx.textBaseline = 'bottom';
+                        const halfW = ctx.measureText(m.label).width / 2;
+                        const clampedX = Math.min(right - halfW - 2, Math.max(left + halfW + 2, xPos));
+                        const yText = Math.max(12, top - 6 - (m.lane % 3) * 13);
+
+                        // Petit fond blanc discret derrière l'étiquette pour une lisibilité parfaite
+                        const textW = halfW * 2;
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fillRect(clampedX - halfW - 2, yText - 11, textW + 4, 12);
+
+                        ctx.fillStyle = m.color;
+                        ctx.fillText(m.label, clampedX, yText);
                     });
                     ctx.restore();
                 },
@@ -1934,6 +2276,7 @@
             function renderChart(checkedResults) {
                 const ctx = document.getElementById('main-chart').getContext('2d');
                 const metric = state.activeChartMetric;
+                const yBounds = computeChartYBounds(metric, checkedResults, state.chartScaleMode || 'fixed');
                 const labels = [];
                 for (let y = 0; y <= state.horizon; y++) {
                     labels.push(`An ${y} (${CURRENT_YEAR + y})`);
@@ -1947,7 +2290,7 @@
                     borderWidth: r.scenario.id === state.activeScenarioId ? 3.5 : 2.2,
                     pointRadius: 2.5,
                     pointHoverRadius: 5,
-                    tension: 0.25,
+                    tension: 0.06,
                     fill: false,
                 }));
 
@@ -1955,12 +2298,32 @@
                     mainChart.destroy();
                 }
 
+                const yScaleConfig = {
+                    grid: {
+                        color: (context) => (context.tick && context.tick.value === 0 ? 'rgba(220, 38, 38, 0.6)' : '#f1f5f9'),
+                        lineWidth: (context) => (context.tick && context.tick.value === 0 ? 1.8 : 1),
+                    },
+                    ticks: {
+                        font: { size: 11 },
+                        callback: (val) => val.toLocaleString('fr-FR') + ' €',
+                    },
+                };
+                if (typeof yBounds.min === 'number') yScaleConfig.min = yBounds.min;
+                if (typeof yBounds.max === 'number') yScaleConfig.max = yBounds.max;
+                if (typeof yBounds.stepSize === 'number') yScaleConfig.ticks.stepSize = yBounds.stepSize;
+
                 mainChart = new Chart(ctx, {
                     type: 'line',
                     data: { labels, datasets },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                top: 44,
+                                right: 12,
+                            },
+                        },
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
                             legend: {
@@ -1989,13 +2352,7 @@
                                 grid: { display: false },
                                 ticks: { maxTicksLimit: 8, font: { size: 11 } },
                             },
-                            y: {
-                                grid: { color: '#f1f5f9' },
-                                ticks: {
-                                    font: { size: 11 },
-                                    callback: (val) => val.toLocaleString('fr-FR') + (metric === 'resteAVivre' ? ' €' : ' €'),
-                                },
-                            },
+                            y: yScaleConfig,
                         },
                     },
                     plugins: [milestonePlugin],
@@ -2215,6 +2572,80 @@
                     });
                 });
 
+                // Sélecteur Échelle fixe / Zoom auto
+                document.querySelectorAll('.scale-mode-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.chartScaleMode = btn.getAttribute('data-scale') === 'auto' ? 'auto' : 'fixed';
+                        syncScaleModeUI();
+                        saveState();
+                        const checkedResults = Object.values(lastResults).filter((r) => r.scenario.checked);
+                        renderChart(checkedResults);
+                    });
+                });
+
+                // Aide & calculateur rapide dépenses courantes
+                const btnToggleLivingHelp = document.getElementById('btn-toggle-living-help');
+                const livingHelpPanel = document.getElementById('living-costs-help');
+                if (btnToggleLivingHelp && livingHelpPanel) {
+                    btnToggleLivingHelp.addEventListener('click', () => {
+                        livingHelpPanel.classList.toggle('hidden');
+                    });
+                }
+                const calcInputs = document.querySelectorAll('.living-calc-input');
+                const computeLivingCalcSum = () => {
+                    let sum = 0;
+                    calcInputs.forEach((inp) => { sum += Math.max(0, parseFloat(inp.value) || 0); });
+                    return Math.round(sum);
+                };
+                const calcTotalEl = document.getElementById('calc-living-total');
+                calcInputs.forEach((inp) => {
+                    inp.addEventListener('input', () => {
+                        if (calcTotalEl) calcTotalEl.textContent = fmtEuro(computeLivingCalcSum());
+                    });
+                });
+                const btnApplyLivingTotal = document.getElementById('btn-apply-living-total');
+                if (btnApplyLivingTotal) {
+                    btnApplyLivingTotal.addEventListener('click', () => {
+                        const total = computeLivingCalcSum();
+                        state.livingCosts = total;
+                        const livingInp = document.getElementById('in-livingCosts');
+                        if (livingInp) livingInp.value = total;
+                        saveState();
+                        recalculateAll(false);
+                        showToast(`Dépenses courantes appliquées : ${fmtEuro(total)}/mois`, 'success');
+                    });
+                }
+
+                // Revenus locatifs optionnels
+                const hasRentalsCb = document.getElementById('in-hasRentals');
+                if (hasRentalsCb) {
+                    hasRentalsCb.addEventListener('change', (e) => {
+                        state.hasRentals = e.target.checked;
+                        if (state.hasRentals && (!Array.isArray(state.rentals) || state.rentals.length === 0)) {
+                            state.rentals = [{ id: `r-${Date.now()}`, netRent: 0, loanPayment: 0, loanYears: 0 }];
+                        }
+                        saveState();
+                        renderRentalsUI();
+                        recalculateAll(false);
+                    });
+                }
+                const btnAddRental = document.getElementById('btn-add-rental');
+                if (btnAddRental) {
+                    btnAddRental.addEventListener('click', () => {
+                        if (!Array.isArray(state.rentals)) state.rentals = [];
+                        state.rentals.push({
+                            id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                            netRent: 0,
+                            loanPayment: 0,
+                            loanYears: 0,
+                        });
+                        state.hasRentals = true;
+                        saveState();
+                        renderRentalsUI();
+                        recalculateAll(false);
+                    });
+                }
+
                 // Historique localStorage
                 const btnSaveHistory = document.getElementById('btn-save-history');
                 if (btnSaveHistory) {
@@ -2254,6 +2685,8 @@
                             saveState();
                             syncInputsFromState();
                             syncChartTabUI();
+                            syncScaleModeUI();
+                            renderRentalsUI();
                             recalculateAll(true);
                             showToast('Fichier chargé avec succès !', 'success');
                         } catch (err) {
@@ -2268,7 +2701,7 @@
                 document.getElementById('btn-export-csv').addEventListener('click', () => {
                     const res = lastResults[state.activeScenarioId];
                     if (!res) return;
-                    const headers = ['Annee', 'Calendrier', 'Evenements', 'Revenus_Mois', 'Logement_Mois', 'Enfants_Mois', 'Reste_a_Vivre_Mois', 'Cash_Cumule', 'Valeur_Bien', 'Dette_Restante', 'Patrimoine_Net'];
+                    const headers = ['Annee', 'Calendrier', 'Evenements', 'Revenus_Mois', 'Revenus_Locatifs_Mois', 'Logement_Mois', 'Enfants_Mois', 'Reste_a_Vivre_Mois', 'Cash_Cumule', 'Valeur_Bien', 'Dette_Restante', 'Patrimoine_Net'];
                     const lines = [headers.join(';')];
                     res.rows.forEach((r) => {
                         lines.push([
@@ -2276,6 +2709,7 @@
                             r.calYear,
                             `"${r.events.join(' / ')}"`,
                             Math.round(r.income),
+                            Math.round(r.rentalIncome || 0),
                             Math.round(r.housing),
                             Math.round(r.children),
                             Math.round(r.resteAVivre),
@@ -2310,6 +2744,8 @@
                     saveState();
                     syncInputsFromState();
                     syncChartTabUI();
+                    syncScaleModeUI();
+                    renderRentalsUI();
                     recalculateAll(true);
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
@@ -2320,6 +2756,8 @@
             // Lancement
             syncInputsFromState();
             syncChartTabUI();
+            syncScaleModeUI();
+            renderRentalsUI();
             initEvents();
             recalculateAll(true);
             renderHistoryList();
